@@ -4,7 +4,7 @@ import type { Order } from '../../core/orders/order.ts';
 import { TRANSITIONS } from '../../core/orders/status.ts';
 import { Button } from '../shared/Button.tsx';
 import { Dialog } from '../shared/Dialog.tsx';
-import { STATUS_CONFIG } from './statusConfig.ts';
+import { ADVANCE_ACTION } from './statusConfig.ts';
 import type { useOrderMutation } from './useOrderMutation.ts';
 
 interface Props {
@@ -18,7 +18,7 @@ export function NextStatusButton({ order, mutation, className }: Props) {
   const [confirming, setConfirming] = useState(false);
   const { next } = TRANSITIONS[order.status];
   if (!next) return null;
-  const { action } = STATUS_CONFIG[next];
+  const action = ADVANCE_ACTION[next];
   const advance = () => mutation.mutate({ type: 'status', status: next }, { onSettled: () => setConfirming(false) });
 
   return (

@@ -11,6 +11,7 @@ export function useOrderMutation(orderId: string) {
     mutationFn: (change: OrderMutation) => changeOrder(getClient(), orderId, change),
     onError: (error) => toast({ message: toAppError(error).message, tone: 'error' }),
     // Also after failures: another device may have changed the order.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
+    // Not awaited: buttons must not stay pending while the board refetches.
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['orders'] }),
   });
 }

@@ -6,10 +6,11 @@ import { useOrderMutation } from '../orders/useOrderMutation.ts';
 import { Button } from '../shared/Button.tsx';
 import { Field } from '../shared/Field.tsx';
 import { MutationError } from './MutationError.tsx';
+import { useDraft } from './useDraft.ts';
 
 function AmountForm({ order, kind }: { order: Order; kind: 'shipping' | 'discount' }) {
   const current = kind === 'shipping' ? order.shipping_cost : order.discount;
-  const [text, setText] = useState(current === null ? '' : String(current));
+  const { value: text, edit, sent } = useDraft(current === null ? '' : String(current));
   const [invalid, setInvalid] = useState<string>();
   const mutation = useOrderMutation(order.id);
 
@@ -18,7 +19,9 @@ function AmountForm({ order, kind }: { order: Order; kind: 'shipping' | 'discoun
     const amount = parseAmount(text);
     setInvalid(amount === null ? ERROR_MESSAGES[kind === 'shipping' ? 'invalid_shipping' : 'invalid_discount'] : undefined);
     if (amount === null) return;
-    mutation.mutate(kind === 'shipping' ? { type: 'shipping', cost: amount } : { type: 'discount', discount: amount });
+    mutation.mutate(kind === 'shipping' ? { type: 'shipping', cost: amount } : { type: 'discount', discount: amount }, {
+      onSuccess: () => sent(String(amount)),
+    });
   };
 
   return (
@@ -26,13 +29,13 @@ function AmountForm({ order, kind }: { order: Order; kind: 'shipping' | 'discoun
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <Field label={kind === 'shipping' ? 'Costo de envío' : 'Descuento'} error={invalid}>
-            {(aria) => <input {...aria} inputMode="numeric" className="input" value={text} onChange={(event) => setText(event.target.value)} />}
+            {(aria) => <input {...aria} inputMode="numeric" className="input" value={text} onChange={(event) => edit(event.target.value)} />}
           </Field>
         </div>
         <Button type="submit" pending={mutation.isPending}>Guardar</Button>
         {kind === 'shipping' && order.shipping_cost !== null && (
           <Button variant="ghost" disabled={mutation.isPending}
-            onClick={() => mutation.mutate({ type: 'shipping', cost: null }, { onSuccess: () => setText('') })}>
+            onClick={() => mutation.mutate({ type: 'shipping', cost: null }, { onSuccess: () => sent('') })}>
             A coordinar
           </Button>
         )}

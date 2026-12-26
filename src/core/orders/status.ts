@@ -1,7 +1,10 @@
 import type { OrderStatus } from './order.ts';
 
+/** Statuses an order can move forward into. */
+export type AdvanceStatus = 'preparing' | 'ready' | 'delivered';
+
 export interface Transitions {
-  next: OrderStatus | null;
+  next: AdvanceStatus | null;
   back: OrderStatus | null;
   canCancel: boolean;
 }
