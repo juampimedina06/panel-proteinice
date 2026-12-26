@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "supabase": "^3.8.0"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=4 \"tests/*.test.js\""
   }
 }
