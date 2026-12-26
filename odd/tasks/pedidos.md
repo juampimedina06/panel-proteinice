@@ -81,3 +81,7 @@ Rules:
 - Next: publishing (hosting, domain, environment variables, GitHub push), all pending user decisions. Nothing has been pushed.
 - Flavors added: migration `20261226091500_add_dubai_and_menta_flavors.sql` applied with user approval and checked live (dubai and menta on sale with stock rows, menta out of the vote). 148/148 tests pass.
 - Panel published to GitHub (`main`); storefront pushed on `feat/supabase-orders`, not merged.
+
+## T6 - Visual redesign (requested by the user)
+
+- [ ] **T6** Make every panel screen look less flat, pleasant and as easy as possible for non-technical sellers. Flavor images approved by the user. No behavior, data or schema change. Route: delegated direct (many screens). Checks: `npm test`, `npm run typecheck`, `npm run build`, renders of every screen at 390/768/1360px, measured contrast.
