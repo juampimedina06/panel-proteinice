@@ -48,7 +48,7 @@ Rules:
 ## Checklist
 
 - [x] **T1** Database: migrations, permissions, functions, catalog seed, automated tests. Push needs user approval.
-- [ ] **T2** Essential panel: login, live orders, sound, detail, payment, manual order.
+- [x] **T2** Essential panel: login, live orders, sound, detail, payment, manual order.
 - [ ] **T3** Storefront: persist before confirming, catalog and votes from Supabase, optional WhatsApp button.
 - [ ] **T4** Management: products, stock, production, customers, Club.
 - [ ] **T5** Closing: summary, settings, staff, full mobile check.
@@ -66,3 +66,6 @@ Rules:
 - `SUPABASE_SECRET_KEY` set by the user in the storefront `.env` and verified (HTTP 200).
 - T1 written in `40c5bdd` (delegated). `npm test`: 52/52, re-run by the parent. The dry run lists the 5 migrations. Real concurrency and hosted behavior are untested. Native review: medium, declined by the user for this candidate. Pushed to the hosted project with user approval; owner row "Proteinice" added (account shared by two people). Live check with the publishable key: catalog readable, all 11 private tables and staff functions denied, RLS on every table, `orders` in Realtime.
 - Do not run `config push`: `supabase/config.jsonc` has sign-up enabled, unlike the hosted project.
+- T2 done (delegated, `4dd375d`..`4d87a2d`). 79/79 tests, typecheck and build pass. Native review of the high-risk candidate: granted, one critical finding (toast link outside the router blanked the panel on the first web order) corrected and validated, approved and acknowledged. Reviewed boundary: `4d87a2d`.
+- Signed-in screens, sound, printing and Realtime delivery still need a check by the user.
+- T2 follow-up before T3: fix the non-blocking findings (sound button mutes, internal note on ticket, offline mutations, request timeout, suspended audio, stale amount draft, swallowed errors, sign-out failure, history past the end).
