@@ -3,8 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { pesos } from '../../core/money.ts';
 import { elapsed } from '../../core/orders/dates.ts';
 import type { Order } from '../../core/orders/order.ts';
-import { TRANSITIONS } from '../../core/orders/status.ts';
-import { Button } from '../shared/Button.tsx';
+import { NextStatusButton } from './NextStatusButton.tsx';
 import { MODE_LABEL, PAYMENT_LABEL, STATUS_CONFIG } from './statusConfig.ts';
 import { StatusBadge } from './StatusBadge.tsx';
 import { useOrderMutation } from './useOrderMutation.ts';
@@ -20,7 +19,6 @@ interface Props {
 export function OrderCard({ order, now, basePath, showStatus = false }: Props) {
   const location = useLocation();
   const mutation = useOrderMutation(order.id);
-  const next = TRANSITIONS[order.status].next;
   const ModeIcon = order.delivery_mode === 'd' ? Bike : Store;
 
   return (
@@ -53,13 +51,7 @@ export function OrderCard({ order, now, basePath, showStatus = false }: Props) {
         </span>
         {showStatus && <StatusBadge status={order.status} />}
       </div>
-      {next && (
-        <Button variant="primary" className="relative z-10" pending={mutation.isPending}
-          aria-label={`${STATUS_CONFIG[next].action}: pedido ${order.number}`}
-          onClick={() => mutation.mutate({ type: 'status', status: next })}>
-          {STATUS_CONFIG[next].action}
-        </Button>
-      )}
+      <NextStatusButton order={order} mutation={mutation} className="relative z-10" />
     </article>
   );
 }

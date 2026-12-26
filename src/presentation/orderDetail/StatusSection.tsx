@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Order } from '../../core/orders/order.ts';
 import { TRANSITIONS } from '../../core/orders/status.ts';
+import { NextStatusButton } from '../orders/NextStatusButton.tsx';
 import { STATUS_CONFIG } from '../orders/statusConfig.ts';
 import { useOrderMutation } from '../orders/useOrderMutation.ts';
 import { Button } from '../shared/Button.tsx';
@@ -15,11 +16,7 @@ export function StatusSection({ order }: { order: Order }) {
 
   return (
     <section aria-label="Cambiar estado" className="flex flex-col gap-2">
-      {next && (
-        <Button variant="primary" pending={mutation.isPending} onClick={() => mutation.mutate({ type: 'status', status: next })}>
-          {STATUS_CONFIG[next].action}
-        </Button>
-      )}
+      <NextStatusButton order={order} mutation={mutation} />
       <div className="flex flex-wrap justify-between gap-2">
         {back && (
           <Button variant="ghost" disabled={mutation.isPending} onClick={() => mutation.mutate({ type: 'status', status: back })}>
