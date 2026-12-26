@@ -1,0 +1,65 @@
+# PROTENICE order panel
+
+Internal panel where sellers receive and manage ice cream orders live. UI copy is in Rioplatense Spanish.
+
+React, TypeScript, Vite, Tailwind CSS, TanStack Query, react-router and Supabase.
+
+## Setup
+
+Requires Node 24 or newer (tests import TypeScript directly).
+
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+   Only the publishable key belongs here. Never put a secret key in this project.
+3. `npm run dev` and open the printed URL.
+
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Typecheck and production build into `dist/` |
+| `npm run typecheck` | TypeScript only |
+| `npm test` | Unit tests and database tests (PGlite applies the real migrations) |
+
+A static host for `dist/` must serve `index.html` for unknown paths, because routes are client side.
+
+## Structure
+
+```
+src/
+  core/           Domain logic, no React. Never imports from presentation/.
+    auth/         Sign-in, staff gate
+    orders/       Models, queries, filters, dates, transitions, WhatsApp
+    catalog/      Catalog, cart keys, total estimate
+    manualOrder/  Form schema, idempotent submit
+    notifications/ New-order detection, sound
+    errors/       Database error codes to Spanish messages
+  presentation/   One folder per feature, one hook per query
+supabase/         Migrations (see docs/database.md before changing anything)
+tests/
+```
+
+New sections are added in `src/presentation/layout/navigation.ts` and `src/presentation/app/router.tsx`.
+
+## Add a seller
+
+There is no sign-up in the panel.
+
+1. In the Supabase dashboard, open Authentication, add the user with email and password, and copy its user id.
+2. Give it access from the SQL editor:
+
+```sql
+insert into public.staff (user_id, full_name, role, active)
+values ('<auth user id>', 'Full name', 'seller', true);
+```
+
+To remove access, set `active = false` for that row. The panel then refuses that account.
+
+## How alerts work
+
+- A new web order rings, shows a notice and repeats every 30 seconds until someone opens it, silences it or moves it
+  out of "new". Manual orders never ring.
+- Browsers only play sound after a first click or key press on the page. Keep the tab open and the device awake.
+- Silencing is remembered per device. Signing out only ends the session on that device.
+- If the live connection drops, the panel polls every 10 seconds and catches up on reconnect.
