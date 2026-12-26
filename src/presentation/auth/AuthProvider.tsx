@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getClient } from '../../core/supabase/client.ts';
+import { syncOrderDraftSession } from '../manualOrder/orderDraft.ts';
 
 /** undefined while the stored session is being read, null when signed out. */
 const UserIdContext = createContext<string | null | undefined>(undefined);
@@ -16,6 +17,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data } = getClient().auth.onAuthStateChange((_event, session) => {
       const next = session?.user.id ?? null;
       setUserId(next);
+      syncOrderDraftSession(next);
       if (next === null) queryClient.clear();
     });
     return () => data.subscription.unsubscribe();

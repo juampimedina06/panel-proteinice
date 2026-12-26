@@ -10,7 +10,7 @@ import { useDraft } from './useDraft.ts';
 
 function AmountForm({ order, kind }: { order: Order; kind: 'shipping' | 'discount' }) {
   const current = kind === 'shipping' ? order.shipping_cost : order.discount;
-  const { value: text, edit, sent } = useDraft(current === null ? '' : String(current));
+  const { value: text, edit, send } = useDraft(current === null ? '' : String(current));
   const [invalid, setInvalid] = useState<string>();
   const mutation = useOrderMutation(order.id);
 
@@ -20,7 +20,7 @@ function AmountForm({ order, kind }: { order: Order; kind: 'shipping' | 'discoun
     setInvalid(amount === null ? ERROR_MESSAGES[kind === 'shipping' ? 'invalid_shipping' : 'invalid_discount'] : undefined);
     if (amount === null) return;
     mutation.mutate(kind === 'shipping' ? { type: 'shipping', cost: amount } : { type: 'discount', discount: amount }, {
-      onSuccess: () => sent(String(amount)),
+      onSuccess: send(String(amount)),
     });
   };
 
@@ -35,7 +35,7 @@ function AmountForm({ order, kind }: { order: Order; kind: 'shipping' | 'discoun
         <Button type="submit" pending={mutation.isPending}>Guardar</Button>
         {kind === 'shipping' && order.shipping_cost !== null && (
           <Button variant="ghost" disabled={mutation.isPending}
-            onClick={() => mutation.mutate({ type: 'shipping', cost: null }, { onSuccess: () => sent('') })}>
+            onClick={() => mutation.mutate({ type: 'shipping', cost: null }, { onSuccess: send('') })}>
             A coordinar
           </Button>
         )}

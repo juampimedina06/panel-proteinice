@@ -8,13 +8,13 @@ import { useDraft } from './useDraft.ts';
 export function NoteSection({ order }: { order: Order }) {
   const saved = order.internal_note ?? '';
   // Untouched text follows changes from the other device.
-  const { value, edit, sent } = useDraft(saved);
+  const { value, edit, send } = useDraft(saved);
   const mutation = useOrderMutation(order.id);
   return (
     <form className="panel flex flex-col gap-2"
       onSubmit={(event) => {
         event.preventDefault();
-        if (value !== saved) mutation.mutate({ type: 'note', note: value }, { onSuccess: () => sent(value) });
+        if (value !== saved) mutation.mutate({ type: 'note', note: value }, { onSuccess: send(value) });
       }}>
       <Field label="Nota interna (no la ve el cliente)">
         {(aria) => <textarea {...aria} rows={2} maxLength={1000} className="input" value={value} onChange={(event) => edit(event.target.value)} />}

@@ -10,6 +10,6 @@ export function getOrderDraft(): OrderDraft {
   return draft;
 }
 
-export function clearOrderDraft(): void {
-  getOrderDraft().clear();
+export function syncOrderDraftSession(userId: string | null): void {
+  getOrderDraft().sessionChanged(userId);
 }

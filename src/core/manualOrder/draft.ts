@@ -22,6 +22,8 @@ const persistedSchema = z.object({
   }),
   /** Contents sent with this key whose outcome is unknown. */
   unconfirmed: z.array(z.string()),
+  /** User who was signed in while it was written. */
+  owner: z.string().optional(),
 });
 
 export interface SavedOrder extends CreatedOrder {
@@ -29,10 +31,18 @@ export interface SavedOrder extends CreatedOrder {
   changesMayBeMissing: boolean;
 }
 
+export interface DraftError {
+  code: string;
+  message: string;
+  detail: string | null;
+}
+
 export interface DraftState {
   values: ManualOrderValues;
   pending: boolean;
   saved: SavedOrder | null;
+  /** Why the last attempt failed, kept here so it shows even if the form was closed meanwhile. */
+  error: DraftError | null;
   /** Bumped when the values are replaced from here, so the form resets. */
   revision: number;
 }
@@ -54,7 +64,9 @@ function fingerprint(values: ManualOrderValues): string {
  * when the server confirms or the seller discards the draft.
  */
 export function createOrderDraft({ storage, send, generateKey = newId }: Options) {
-  const fresh = () => ({ key: generateKey(), values: EMPTY_ORDER, unconfirmed: [] as string[] });
+  const fresh = (owner?: string) => ({
+    key: generateKey(), values: EMPTY_ORDER, unconfirmed: [] as string[], ...(owner !== undefined && { owner }),
+  });
   const read = () => {
     try {
       return persistedSchema.safeParse(JSON.parse(storage.getItem(STORAGE_KEY) ?? 'null')).data ?? null;
@@ -62,8 +74,8 @@ export function createOrderDraft({ storage, send, generateKey = newId }: Options
       return null;
     }
   };
-  let persisted = read() ?? fresh();
-  let state: DraftState = { values: persisted.values, pending: false, saved: null, revision: 0 };
+  let persisted: z.infer<typeof persistedSchema> = read() ?? fresh();
+  let state: DraftState = { values: persisted.values, pending: false, saved: null, error: null, revision: 0 };
   const listeners = new Set<() => void>();
 
   const write = () => {
@@ -77,10 +89,10 @@ export function createOrderDraft({ storage, send, generateKey = newId }: Options
     state = { ...state, ...change };
     for (const listener of listeners) listener();
   };
-  const reset = () => {
-    persisted = fresh();
+  const reset = (owner: string | undefined, values: ManualOrderValues = EMPTY_ORDER) => {
+    persisted = { ...fresh(owner), values };
     write();
-    update({ values: persisted.values, saved: null, revision: state.revision + 1 });
+    update({ values, saved: null, error: null, revision: state.revision + 1 });
   };
   write();
 
@@ -98,10 +110,28 @@ export function createOrderDraft({ storage, send, generateKey = newId }: Options
       update({ values });
     },
     discard() {
-      if (!state.pending) reset();
+      if (!state.pending) reset(persisted.owner);
     },
-    /** Signing out: drop the customer data whatever the state. */
-    clear: reset,
+    /** Replaces the draft with a new one, e.g. for a known customer. Refused while sending. */
+    prefill(values: Partial<ManualOrderValues>): boolean {
+      if (state.pending) return false;
+      reset(persisted.owner, { ...EMPTY_ORDER, ...values });
+      return true;
+    },
+    /**
+     * Call with every auth change. Any end of session, or another user, drops the customer data
+     * (an expired session or a sign-in from another tab too, not only the sign-out button).
+     */
+    sessionChanged(userId: string | null) {
+      if (userId === null) return reset(undefined);
+      if (persisted.owner === userId) return;
+      if (persisted.owner !== undefined) return reset(userId);
+      persisted = { ...persisted, owner: userId };
+      write();
+    },
+    dismissError() {
+      if (state.error) update({ error: null });
+    },
     dismissSaved() {
       if (state.saved && !state.saved.changesMayBeMissing) update({ saved: null });
     },
@@ -113,7 +143,7 @@ export function createOrderDraft({ storage, send, generateKey = newId }: Options
       const earlier = persisted.unconfirmed.filter((sent) => sent !== current);
       persisted = { ...persisted, unconfirmed: [...earlier, current] };
       write();
-      update({ pending: true, saved: null });
+      update({ pending: true, saved: null, error: null });
       try {
         const created = await send(key, values);
         const saved = { ...created, changesMayBeMissing: created.replayed && earlier.length > 0 };
@@ -123,15 +153,20 @@ export function createOrderDraft({ storage, send, generateKey = newId }: Options
           persisted = { ...persisted, key: generateKey(), unconfirmed: [] };
           write();
         } else {
-          reset();
+          reset(persisted.owner);
         }
         update({ saved });
         return saved;
       } catch (error) {
-        // A rejection by the database proves this content was not saved.
-        if (persisted.key === key && isErrorCode(toAppError(error).code)) {
-          persisted = { ...persisted, unconfirmed: earlier };
-          write();
+        const { code, message, detail } = toAppError(error);
+        // If the draft was cleared meanwhile, the failure belongs to nobody on this screen.
+        if (persisted.key === key) {
+          // A rejection by the database proves this content was not saved.
+          if (isErrorCode(code)) {
+            persisted = { ...persisted, unconfirmed: earlier };
+            write();
+          }
+          update({ error: { code, message, detail } });
         }
         throw error;
       } finally {

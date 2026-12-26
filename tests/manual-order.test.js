@@ -145,3 +145,57 @@ h.it('sends arguments create_manual_order accepts and replays a repeated key', a
   assert.equal((await create()).total, 45360);
   assert.equal((await create()).replayed, true);
 });
+
+test('keeps the failure of an attempt for a form reopened while it was pending', async () => {
+  const { open } = draftWith([{ data: null, error: { message: 'insufficient_stock', details: 'choco|q' } }]);
+  const draft = open();
+  draft.save(VALUES);
+  await assert.rejects(draft.submit(VALUES));
+  assert.equal(draft.getState().error.code, 'insufficient_stock');
+  assert.equal(draft.getState().error.detail, 'choco|q');
+  draft.dismissError();
+  assert.equal(draft.getState().error, null);
+});
+
+test('drops the draft when the session ends or the user changes, but not on reload', () => {
+  const { open } = draftWith([]);
+  const draft = open();
+  draft.sessionChanged('user-a');
+  draft.save(VALUES);
+  const reloaded = open();
+  reloaded.sessionChanged('user-a');
+  assert.deepEqual(reloaded.getState().values, VALUES);
+  reloaded.sessionChanged('user-b');
+  assert.deepEqual(reloaded.getState().values, EMPTY_ORDER);
+  reloaded.save(VALUES);
+  reloaded.sessionChanged(null);
+  assert.deepEqual(reloaded.getState().values, EMPTY_ORDER);
+  assert.deepEqual(open().getState().values, EMPTY_ORDER);
+});
+
+test('a session that ends during a send leaves nothing behind, whatever the answer', async () => {
+  for (const outcome of ['resolve', 'reject']) {
+    let settle;
+    const storage = memoryStorage();
+    const draft = createOrderDraft({
+      storage,
+      send: () => new Promise((resolve, reject) => (settle = { resolve, reject })),
+    });
+    draft.sessionChanged('user-a');
+    draft.save(VALUES);
+    const attempt = draft.submit(VALUES);
+    draft.sessionChanged(null);
+    assert.deepEqual(draft.getState().values, EMPTY_ORDER);
+    if (outcome === 'resolve') {
+      settle.resolve(saved(1).data);
+      await attempt;
+    } else {
+      settle.reject(new Error('Failed to fetch'));
+      await assert.rejects(attempt);
+    }
+    assert.equal(draft.getState().pending, false);
+    assert.equal(draft.getState().saved, null);
+    assert.equal(draft.getState().error, null);
+    assert.doesNotMatch(storage.getItem('protenice.manualOrder'), /Ana Test/);
+  }
+});

@@ -4,7 +4,6 @@ import { useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router';
 import { estimate, type Cart } from '../../core/catalog/cart.ts';
 import type { Catalog } from '../../core/catalog/catalog.ts';
-import { toAppError } from '../../core/errors/appError.ts';
 import { EMPTY_ORDER, errorField, manualOrderSchema, type ManualOrderValues } from '../../core/manualOrder/manualOrder.ts';
 import { pesos } from '../../core/money.ts';
 import { DELIVERY_MODES } from '../../core/orders/order.ts';
@@ -15,7 +14,7 @@ import { Field } from '../shared/Field.tsx';
 import { ErrorState, Loading } from '../shared/States.tsx';
 import { ProductPicker } from './ProductPicker.tsx';
 import { useCatalog } from './useCatalog.ts';
-import { useCreateOrder } from './useCreateOrder.ts';
+import { useOrderDraft } from './useOrderDraft.ts';
 
 /** Readable name for the cart key or `flavor|size` attached to an item error. */
 function productName(catalog: Catalog, detail: string): string {
@@ -28,7 +27,7 @@ function productName(catalog: Catalog, detail: string): string {
 }
 
 function ManualOrderForm({ catalog }: { catalog: Catalog }) {
-  const create = useCreateOrder();
+  const create = useOrderDraft();
   const form = useForm<ManualOrderValues>({ resolver: zodResolver(manualOrderSchema), defaultValues: create.values });
   const values = useWatch({ control: form.control }) as ManualOrderValues;
   const [discarding, setDiscarding] = useState(false);
@@ -52,20 +51,27 @@ function ManualOrderForm({ catalog }: { catalog: Catalog }) {
     form.setValue('items', cart, { shouldDirty: true });
     form.clearErrors('items');
     form.clearErrors('root');
+    create.dismissError();
   };
 
-  const submit = form.handleSubmit((sent) => {
-    create.submit(sent).catch((error: unknown) => {
-      const { code, message, detail } = toAppError(error);
-      const text = detail ? `${message} (${productName(catalog, detail)})` : message;
-      form.setError(errorField(code), { message: text });
-    });
-  });
+  // Also on reopening the screen: the attempt may have failed while it was closed.
+  useEffect(() => {
+    if (!create.error) return;
+    const { code, message, detail } = create.error;
+    const text = detail ? `${message} (${productName(catalog, detail)})` : message;
+    form.setError(errorField(code), { message: text });
+  }, [create.error, catalog, form]);
+
+  // The draft keeps the failure, so there is nothing else to do with the rejection here.
+  const submit = form.handleSubmit((sent) => void create.submit(sent).catch(() => {}));
   const { saved } = create;
   const started = JSON.stringify(values) !== JSON.stringify(EMPTY_ORDER);
 
   return (
-    <form noValidate onSubmit={submit} onChange={create.dismissSaved} className="grid gap-4 xl:grid-cols-2">
+    <form noValidate onSubmit={submit} onChange={() => {
+      create.dismissSaved();
+      create.dismissError();
+    }} className="grid gap-4 xl:grid-cols-2">
       {saved && (
         <div role="status" className={`panel flex flex-col gap-2 xl:col-span-2 ${saved.changesMayBeMissing ? 'border-amber' : 'border-ok'}`}>
           <p className={`text-lg font-bold ${saved.changesMayBeMissing ? 'text-amber' : 'text-ok'}`}>

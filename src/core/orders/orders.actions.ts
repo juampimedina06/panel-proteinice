@@ -5,8 +5,8 @@ import { ORDER_DETAIL_SELECT, ORDER_SELECT } from './columns.ts';
 import { dayBounds } from './dates.ts';
 import { PAGE_SIZE, searchExpression, type HistoryFilters } from './filters.ts';
 import {
-  ACTIVE_STATUSES, orderDetailSchema, parseOrderRows,
-  type OrderDetail, type OrderList, type OrderStatus, type PaymentMethod, type PaymentStatus,
+  ACTIVE_STATUSES, liveOrders, orderDetailSchema, orderRowSchema, parseOrderRows,
+  type OrderDetail, type OrderList, type OrderRow, type OrderStatus, type PaymentMethod, type PaymentStatus,
 } from './order.ts';
 
 /**
@@ -27,7 +27,7 @@ export async function fetchActiveOrders(client: Client): Promise<OrderList> {
     const page = parseOrderRows(data);
     list.orders.push(...page.orders);
     list.broken.push(...page.broken);
-    const rows = [...page.orders, ...page.broken];
+    const rows = liveOrders(page);
     const last = Math.max(after, ...rows.map((order) => order.number ?? 0));
     if (last === after || (count ?? 0) <= rows.length) return list;
     after = last;
@@ -104,8 +104,10 @@ export function orderRpc(orderId: string, change: OrderMutation): { fn: string; 
   }
 }
 
-export async function changeOrder(client: Client, orderId: string, change: OrderMutation): Promise<void> {
+/** Resolves to the saved order row, or null when its shape is unexpected (the refetch covers it). */
+export async function changeOrder(client: Client, orderId: string, change: OrderMutation): Promise<OrderRow | null> {
   const { fn, args } = orderRpc(orderId, change);
-  const { error } = await client.rpc(fn, args);
+  const { data, error } = await client.rpc(fn, args);
   if (error) throw toAppError(error);
+  return orderRowSchema.safeParse(data).data ?? null;
 }

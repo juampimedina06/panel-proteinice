@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { newId } from '../../core/id.ts';
 import { getClient } from '../../core/supabase/client.ts';
+import { invalidateOrderData } from './invalidate.ts';
 
 export type Connection = 'connecting' | 'live' | 'polling' | 'offline';
 
-/** One Realtime channel on `orders`; any change invalidates the order queries. */
+/** One Realtime channel on `orders`; any change invalidates what depends on orders. */
 export function useRealtimeOrders(): Connection {
   const queryClient = useQueryClient();
   const [channel, setChannel] = useState<'connecting' | 'live' | 'polling'>('connecting');
@@ -24,7 +25,7 @@ export function useRealtimeOrders(): Connection {
   useEffect(() => {
     const client = getClient();
     let disposed = false;
-    const refresh = () => void queryClient.invalidateQueries({ queryKey: ['orders'] });
+    const refresh = () => invalidateOrderData(queryClient);
     // A unique topic avoids reusing a channel that is still being removed.
     const subscription = client
       .channel(`orders-live-${newId()}`)

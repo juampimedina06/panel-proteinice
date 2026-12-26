@@ -5,8 +5,20 @@ export interface Draft {
   sent: boolean;
 }
 
-/** An untouched input follows refetched values; a sent draft gives way once the saved value moves. */
+/** A sent draft is dropped for good once the saved value moves, so it cannot come back later. */
+export function reconcileDraft(draft: Draft | null, saved: string): Draft | null {
+  return draft?.sent && saved !== draft.base ? null : draft;
+}
+
+/** An untouched input follows refetched values. */
 export function draftValue(draft: Draft | null, saved: string): string {
-  if (!draft || (draft.sent && saved !== draft.base)) return saved;
-  return draft.text;
+  return reconcileDraft(draft, saved)?.text ?? saved;
+}
+
+/**
+ * The draft after the server accepted `text`. `current` is the draft now and `atSend` the one that
+ * was on screen when the request left: anything typed in between is kept.
+ */
+export function acceptDraft(current: Draft | null, atSend: Draft | null, text: string, savedAtSend: string): Draft | null {
+  return current === atSend ? { text, base: savedAtSend, sent: true } : current;
 }

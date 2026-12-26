@@ -44,6 +44,9 @@ export const orderSchema = z.object({
   order_items: z.array(orderItemSchema),
 });
 
+/** An order without its items, as the change functions return it. */
+export const orderRowSchema = orderSchema.omit({ order_items: true });
+
 export const orderEventSchema = z.object({
   id: z.number(),
   type: z.string(),
@@ -56,6 +59,7 @@ export const orderDetailSchema = orderSchema.extend({ order_events: z.array(orde
 
 export type OrderItem = z.infer<typeof orderItemSchema>;
 export type Order = z.infer<typeof orderSchema>;
+export type OrderRow = z.infer<typeof orderRowSchema>;
 export type OrderEvent = z.infer<typeof orderEventSchema>;
 export type OrderDetail = z.infer<typeof orderDetailSchema>;
 
@@ -81,6 +85,19 @@ function reportBroken(number: number | null, error: unknown): void {
   console.error('[pedidos] malformed order', { number, ...errorSummary(error) });
 }
 
+/** Every live row, including the ones that could not be parsed: somebody is waiting for those too. */
+export function liveOrders(list: OrderList): (Order | BrokenOrder)[] {
+  return [...list.orders, ...list.broken];
+}
+
+/** Stable across refetches, so a row without id or number does not ring again on every poll. */
+function fallbackId(row: unknown, number: number | null): string {
+  if (number !== null) return `broken-${number}`;
+  let hash = 0;
+  for (const char of JSON.stringify(row) ?? '') hash = (Math.imul(hash, 31) + char.charCodeAt(0)) | 0;
+  return `broken-row-${(hash >>> 0).toString(36)}`;
+}
+
 /** Row by row, so one malformed order cannot hide the others. */
 export function parseOrderRows(rows: unknown): OrderList {
   const list: OrderList = { orders: [], broken: [] };
@@ -94,8 +111,11 @@ export function parseOrderRows(rows: unknown): OrderList {
     const number = typeof raw.number === 'number' ? raw.number : null;
     const source = orderSchema.shape.source.safeParse(raw.source);
     const status = orderSchema.shape.status.safeParse(raw.status);
+    let id = typeof raw.id === 'string' ? raw.id : fallbackId(row, number);
+    // Identical unidentifiable rows still need their own id.
+    while (list.broken.some((order) => order.id === id)) id += '+';
     list.broken.push({
-      id: typeof raw.id === 'string' ? raw.id : `broken-${number}`,
+      id,
       number,
       // Unknown values default to what still rings the alert.
       source: source.data ?? 'web',
