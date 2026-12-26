@@ -1,5 +1,5 @@
 import { Clock } from 'lucide-react';
-import { CashIcon, type Icon } from '../shared/PixelIcons.tsx';
+import { CashIcon, type Icon } from '../shared/PixelIcons.ts';
 import { pesos } from '../../core/money.ts';
 import { changePercent, type Totals } from '../../core/reports/sales.ts';
 

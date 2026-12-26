@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Printer } from 'lucide-react';
-import { DoorIcon, ScooterIcon } from '../shared/PixelIcons.tsx';
+import { DoorIcon, ScooterIcon } from '../shared/PixelIcons.ts';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { elapsed, formatDateTime } from '../../core/orders/dates.ts';
 import { AlertBanner } from '../layout/AlertBanner.tsx';

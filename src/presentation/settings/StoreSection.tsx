@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { TEXT_MAX, type StoreSettings } from '../../core/settings/settings.ts';
-import { DoorIcon } from '../shared/PixelIcons.tsx';
+import { DoorIcon } from '../shared/PixelIcons.ts';
 import { Button } from '../shared/Button.tsx';
 import { Dialog } from '../shared/Dialog.tsx';
 import { Field } from '../shared/Field.tsx';

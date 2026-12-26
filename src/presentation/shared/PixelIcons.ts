@@ -1,19 +1,22 @@
 /*
- * The panel's own icons, drawn on a 12x12 pixel grid like the storefront's. One letter or symbol
+ * The panel's own icons, drawn on a 12x12 pixel grid like the storefront's. One character
  * per cell: "#" is ink, "." is empty. All of them take the current text color.
  */
 
-export type Icon = (props: { className?: string }) => React.JSX.Element;
+import { createElement, type ReactElement } from 'react';
 
+export type Icon = (props: { className?: string }) => ReactElement;
+
+/** Written without JSX so modules the tests load directly can import it. */
 function pixelIcon(...rows: string[]): Icon {
-  const path = rows
+  const d = rows
     .flatMap((row, y) => [...row.matchAll(/#+/g)].map((run) => `M${run.index} ${y}h${run[0].length}v1h-${run[0].length}z`))
     .join('');
   return function PixelIcon({ className = 'size-6' }) {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 12 12" shapeRendering="crispEdges" fill="currentColor" className={`shrink-0 ${className}`}>
-        <path d={path} />
-      </svg>
+    return createElement(
+      'svg',
+      { 'aria-hidden': true, viewBox: '0 0 12 12', shapeRendering: 'crispEdges', fill: 'currentColor', className: `shrink-0 ${className}` },
+      createElement('path', { d }),
     );
   };
 }

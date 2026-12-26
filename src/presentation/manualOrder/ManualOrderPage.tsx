@@ -9,7 +9,7 @@ import { pesos } from '../../core/money.ts';
 import { DELIVERY_MODES } from '../../core/orders/order.ts';
 import { MODE_LABEL } from '../orders/statusConfig.ts';
 import { Button, buttonClass } from '../shared/Button.tsx';
-import { DoorIcon, ScooterIcon } from '../shared/PixelIcons.tsx';
+import { DoorIcon, ScooterIcon } from '../shared/PixelIcons.ts';
 import { Dialog } from '../shared/Dialog.tsx';
 import { Field } from '../shared/Field.tsx';
 import { PageHeader } from '../shared/PageHeader.tsx';

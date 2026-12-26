@@ -1,4 +1,4 @@
-import * as icons from '../shared/PixelIcons.tsx';
+import * as icons from '../shared/PixelIcons.ts';
 
 export const NAV_GROUPS = ['Pedidos', 'Tienda', 'Clientes', 'Gestión'] as const;
 

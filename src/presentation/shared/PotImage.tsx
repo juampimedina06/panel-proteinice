@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConeIcon } from './PixelIcons.tsx';
+import { ConeIcon } from './PixelIcons.ts';
 
 interface Props {
   src: string | null;

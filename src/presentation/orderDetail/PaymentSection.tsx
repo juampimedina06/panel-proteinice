@@ -1,5 +1,5 @@
 import { CircleCheck, CircleEllipsis, Clock } from 'lucide-react';
-import { BankIcon, CashIcon } from '../shared/PixelIcons.tsx';
+import { BankIcon, CashIcon } from '../shared/PixelIcons.ts';
 import { PAYMENT_METHODS, type Order } from '../../core/orders/order.ts';
 import { METHOD_LABEL, PAYMENT_LABEL } from '../orders/statusConfig.ts';
 import { useOrderMutation } from '../orders/useOrderMutation.ts';

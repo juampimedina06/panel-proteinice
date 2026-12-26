@@ -1,5 +1,5 @@
 import { AlarmClock, Clock, StickyNote } from 'lucide-react';
-import { DoorIcon, ScooterIcon } from '../shared/PixelIcons.tsx';
+import { DoorIcon, ScooterIcon } from '../shared/PixelIcons.ts';
 import { Link, useLocation } from 'react-router';
 import { pesos } from '../../core/money.ts';
 import { elapsed } from '../../core/orders/dates.ts';

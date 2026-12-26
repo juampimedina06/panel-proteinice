@@ -1,5 +1,5 @@
 import { Ban, CheckCheck, type LucideIcon } from 'lucide-react';
-import { BagIcon, BellIcon, ScoopIcon, type Icon } from '../shared/PixelIcons.tsx';
+import { BagIcon, BellIcon, ScoopIcon, type Icon } from '../shared/PixelIcons.ts';
 import type { DeliveryMode, Order, OrderStatus, PaymentMethod, PaymentStatus } from '../../core/orders/order.ts';
 import type { AdvanceStatus } from '../../core/orders/status.ts';
 
