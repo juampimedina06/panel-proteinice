@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-router';
 import { LoginPage } from '../auth/LoginPage.tsx';
 import { RequireStaff } from '../auth/RequireStaff.tsx';
 import { AppLayout } from '../layout/AppLayout.tsx';
@@ -7,7 +7,12 @@ import { ManualOrderPage } from '../manualOrder/ManualOrderPage.tsx';
 import { OrderDetailRoute } from '../orderDetail/OrderDetailRoute.tsx';
 import { HistoryPage } from '../orders/HistoryPage.tsx';
 import { OrdersPage } from '../orders/OrdersPage.tsx';
-import { RootLayout } from './RootLayout.tsx';
+import { ToastProvider } from '../shared/Toasts.tsx';
+
+/** Toasts can hold links, so their provider must live inside the router. */
+export function RootLayout() {
+  return <ToastProvider><Outlet /></ToastProvider>;
+}
 
 const routes: RouteObject[] = [
   { path: '/ingresar', element: <LoginPage /> },
