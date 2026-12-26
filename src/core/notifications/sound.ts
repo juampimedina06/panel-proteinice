@@ -1,24 +1,47 @@
 let context: AudioContext | null = null;
+const listeners = new Set<(unlocked: boolean) => void>();
+let resuming = false;
+
+/** A ring older than this is no longer worth playing once audio comes back. */
+const LATE_RING_MS = 1500;
+
+function notify(ctx: AudioContext): void {
+  for (const listener of listeners) listener(ctx.state === 'running');
+}
 
 function getContext(): AudioContext | null {
   if (typeof window === 'undefined' || !window.AudioContext) return null;
-  context ??= new window.AudioContext();
+  if (!context) {
+    const created = new window.AudioContext();
+    // Phones suspend or interrupt audio (calls, screen lock) without any gesture.
+    created.addEventListener('statechange', () => notify(created));
+    context = created;
+  }
   return context;
 }
 
-/** Browsers only allow audio after a gesture: resume the context on the first one. */
+/** Browsers only allow audio after a gesture: resume the context on each one. */
 export function bindAudioUnlock(onChange: (unlocked: boolean) => void): () => void {
+  listeners.add(onChange);
+  if (context) onChange(context.state === 'running');
   const unlock = () => {
     const ctx = getContext();
     if (!ctx) return;
-    void ctx.resume().then(() => onChange(ctx.state === 'running'), () => onChange(false));
+    void ctx.resume().then(() => notify(ctx), () => onChange(false));
   };
   window.addEventListener('pointerdown', unlock, { passive: true });
   window.addEventListener('keydown', unlock, { passive: true });
   return () => {
+    listeners.delete(onChange);
     window.removeEventListener('pointerdown', unlock);
     window.removeEventListener('keydown', unlock);
   };
+}
+
+/** What a tap on the sound button does. While audio is locked it only unlocks: it never mutes. */
+export function soundToggle(soundOn: boolean, locked: boolean): { soundOn: boolean; ring: boolean } {
+  if (soundOn && locked) return { soundOn: true, ring: true };
+  return { soundOn: !soundOn, ring: !soundOn };
 }
 
 function tone(ctx: AudioContext, frequency: number, offset: number, duration: number): void {
@@ -36,12 +59,31 @@ function tone(ctx: AudioContext, frequency: number, offset: number, duration: nu
   oscillator.stop(start + duration + 0.02);
 }
 
-export function playNewOrderSound(): void {
-  const ctx = getContext();
-  if (!ctx || ctx.state !== 'running') return;
+function chime(ctx: AudioContext): void {
   tone(ctx, 739.99, 0, 0.18);
   tone(ctx, 987.77, 0.19, 0.18);
   tone(ctx, 1318.51, 0.38, 0.32);
+}
+
+export function playNewOrderSound(): void {
+  const ctx = getContext();
+  if (!ctx) return;
+  if (ctx.state === 'running') return chime(ctx);
+  notify(ctx);
+  // Without a gesture resume() can stay pending: keep only one and drop late rings.
+  if (resuming) return;
+  resuming = true;
+  const requested = Date.now();
+  void ctx.resume().then(
+    () => {
+      resuming = false;
+      notify(ctx);
+      if (ctx.state === 'running' && Date.now() - requested < LATE_RING_MS) chime(ctx);
+    },
+    () => {
+      resuming = false;
+    },
+  );
 }
 
 export function canNotify(): boolean {

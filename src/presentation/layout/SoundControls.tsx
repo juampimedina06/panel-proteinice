@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Bell, Volume2, VolumeX } from 'lucide-react';
-import { canNotify, playNewOrderSound } from '../../core/notifications/sound.ts';
+import { canNotify, playNewOrderSound, soundToggle } from '../../core/notifications/sound.ts';
 import { useLiveOrders } from '../live/LiveOrdersProvider.tsx';
 import { Button } from '../shared/Button.tsx';
 
@@ -9,13 +9,23 @@ export function SoundControls() {
   const [permission, setPermission] = useState(() => (canNotify() ? Notification.permission : 'denied'));
   const label = soundOn ? (unlocked ? 'Sonido activado' : 'Tocá para habilitar el sonido') : 'Sonido silenciado';
 
+  // The same gesture that taps the button also unlocks audio, so remember how it was before.
+  const lockedAtPress = useRef<boolean | null>(null);
+  const rememberLock = () => {
+    lockedAtPress.current = !unlocked;
+  };
+
   return (
     <>
       <Button variant="ghost" aria-pressed={soundOn} aria-label={label} title={label}
+        onPointerDown={rememberLock}
+        onKeyDown={rememberLock}
         onClick={() => {
-          setSoundOn(!soundOn);
+          const next = soundToggle(soundOn, lockedAtPress.current ?? !unlocked);
+          lockedAtPress.current = null;
+          setSoundOn(next.soundOn);
           // A short delay lets the unlock gesture resume the audio context first.
-          if (!soundOn) setTimeout(playNewOrderSound, 150);
+          if (next.ring) setTimeout(playNewOrderSound, 150);
         }}>
         {soundOn ? <Volume2 aria-hidden className={`size-5 ${unlocked ? '' : 'text-amber'}`} /> : <VolumeX aria-hidden className="size-5" />}
         <span className="hidden text-left text-sm lg:inline">{label}</span>
