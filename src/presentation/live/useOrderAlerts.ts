@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { detectArrivals, pendingAlerts, shouldRepeat } from '../../core/notifications/alerts.ts';
 import { bindAudioUnlock, playNewOrderSound, showOrderNotification } from '../../core/notifications/sound.ts';
-import type { Order } from '../../core/orders/order.ts';
+import type { BrokenOrder, Order, OrderList } from '../../core/orders/order.ts';
 import { useToast } from '../shared/Toasts.tsx';
 
 const SOUND_KEY = 'protenice.sound';
@@ -17,7 +17,12 @@ function readAcknowledged(): Set<string> {
 }
 
 /** New web order alerts: immediate ring and toast, then repeats until attended or silenced. */
-export function useOrderAlerts(orders: readonly Order[] | undefined) {
+export function useOrderAlerts(list: OrderList | undefined) {
+  // Malformed rows still ring: they are orders somebody is waiting for.
+  const orders = useMemo(
+    (): readonly (Order | BrokenOrder)[] | undefined => list && [...list.orders, ...list.broken],
+    [list],
+  );
   const toast = useToast();
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem(SOUND_KEY) !== 'off');
   const [unlocked, setUnlocked] = useState(false);

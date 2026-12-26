@@ -1,10 +1,11 @@
+import { FALLBACK_POLL_MS } from '../../core/orders/polling.ts';
 import { useLiveOrders } from '../live/LiveOrdersProvider.tsx';
 import type { Connection } from '../live/useRealtimeOrders.ts';
 
 const CONNECTION: Record<Connection, { label: string; dot: string }> = {
   live: { label: 'En vivo', dot: 'bg-ok' },
   connecting: { label: 'Conectando…', dot: 'bg-amber' },
-  polling: { label: 'Actualizando cada 10 s', dot: 'bg-amber' },
+  polling: { label: `Actualizando cada ${FALLBACK_POLL_MS / 1000} s`, dot: 'bg-amber' },
   offline: { label: 'Sin conexión', dot: 'bg-danger' },
 };
 

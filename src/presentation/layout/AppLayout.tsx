@@ -1,9 +1,7 @@
-import { useMutation } from '@tanstack/react-query';
 import { LogOut } from 'lucide-react';
 import { Link, Outlet, useLocation } from 'react-router';
-import { signOut } from '../../core/auth/auth.actions.ts';
-import { getClient } from '../../core/supabase/client.ts';
 import { useLiveOrders } from '../live/LiveOrdersProvider.tsx';
+import { useSignOut } from '../auth/useSignOut.ts';
 import { useStaff } from '../auth/useStaff.ts';
 import { Button } from '../shared/Button.tsx';
 import { AlertBanner } from './AlertBanner.tsx';
@@ -15,8 +13,8 @@ export function AppLayout() {
   const staff = useStaff();
   const { active } = useLiveOrders();
   const current = activeItem(useLocation().pathname);
-  const newOrders = active.data?.filter((order) => order.status === 'new').length ?? 0;
-  const logout = useMutation({ mutationFn: () => signOut(getClient()) });
+  const newOrders = [...(active.data?.orders ?? []), ...(active.data?.broken ?? [])].filter((order) => order.status === 'new').length;
+  const logout = useSignOut();
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">

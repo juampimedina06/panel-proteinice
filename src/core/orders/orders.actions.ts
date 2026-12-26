@@ -5,18 +5,16 @@ import { ORDER_DETAIL_SELECT, ORDER_SELECT } from './columns.ts';
 import { dayBounds } from './dates.ts';
 import { PAGE_SIZE, searchExpression, type HistoryFilters } from './filters.ts';
 import {
-  ACTIVE_STATUSES, orderDetailSchema, orderSchema,
-  type Order, type OrderDetail, type OrderStatus, type PaymentMethod, type PaymentStatus,
+  ACTIVE_STATUSES, orderDetailSchema, parseOrderRows,
+  type OrderDetail, type OrderList, type OrderStatus, type PaymentMethod, type PaymentStatus,
 } from './order.ts';
-
-const ordersSchema = z.array(orderSchema);
 
 /**
  * All active orders, oldest first. Keyset pages by order number so the API row limit,
  * whatever it is, can never silently truncate the board.
  */
-export async function fetchActiveOrders(client: Client): Promise<Order[]> {
-  const orders: Order[] = [];
+export async function fetchActiveOrders(client: Client): Promise<OrderList> {
+  const list: OrderList = { orders: [], broken: [] };
   let after = 0;
   for (;;) {
     const { data, error, count } = await client
@@ -26,21 +24,22 @@ export async function fetchActiveOrders(client: Client): Promise<Order[]> {
       .gt('number', after)
       .order('number', { ascending: true });
     if (error) throw toAppError(error);
-    const page = ordersSchema.parse(data);
-    orders.push(...page);
-    const last = page.at(-1);
-    if (!last || (count ?? 0) <= page.length) return orders;
-    after = last.number;
+    const page = parseOrderRows(data);
+    list.orders.push(...page.orders);
+    list.broken.push(...page.broken);
+    const rows = [...page.orders, ...page.broken];
+    const last = Math.max(after, ...rows.map((order) => order.number ?? 0));
+    if (last === after || (count ?? 0) <= rows.length) return list;
+    after = last;
   }
 }
 
-export interface HistoryPage {
-  orders: Order[];
+export interface HistoryResult extends OrderList {
   total: number;
 }
 
-export async function fetchHistory(client: Client, filters: HistoryFilters): Promise<HistoryPage> {
-  let query = client.from('orders').select(ORDER_SELECT, { count: 'exact' });
+function historyQuery(client: Client, filters: HistoryFilters, head: boolean) {
+  let query = client.from('orders').select(head ? 'id' : ORDER_SELECT, { count: 'exact', head });
   if (filters.status) query = query.eq('status', filters.status);
   if (filters.mode) query = query.eq('delivery_mode', filters.mode);
   if (filters.payment) query = query.eq('payment_status', filters.payment);
@@ -50,15 +49,22 @@ export async function fetchHistory(client: Client, filters: HistoryFilters): Pro
   const search = searchExpression(filters.search);
   if (search && 'or' in search) query = query.or(search.or);
   else if (search) query = query.ilike('customer_name', search.name);
+  return query;
+}
 
+export async function fetchHistory(client: Client, filters: HistoryFilters): Promise<HistoryResult> {
   const start = (filters.page - 1) * PAGE_SIZE;
-  const { data, error, count } = await query
+  const { data, error, count } = await historyQuery(client, filters, false)
     .order('number', { ascending: false })
     .range(start, start + PAGE_SIZE - 1);
-  // PGRST103: the page is past the last row, e.g. a stale URL.
-  if (error?.code === 'PGRST103') return { orders: [], total: count ?? 0 };
+  // PGRST103: the page is past the last row, e.g. a stale URL. The total still has to be real.
+  if (error?.code === 'PGRST103') {
+    const counted = await historyQuery(client, filters, true);
+    if (counted.error) throw toAppError(counted.error);
+    return { orders: [], broken: [], total: counted.count ?? 0 };
+  }
   if (error) throw toAppError(error);
-  return { orders: ordersSchema.parse(data), total: count ?? 0 };
+  return { ...parseOrderRows(data), total: count ?? 0 };
 }
 
 export async function fetchOrder(client: Client, id: string): Promise<OrderDetail | null> {

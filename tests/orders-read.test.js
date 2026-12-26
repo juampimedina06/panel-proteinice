@@ -48,7 +48,9 @@ test('loads every active order even when the API caps each response', async () =
     const rest = all.filter((item) => item.number > after);
     return { rows: rest.slice(0, 2), total: rest.length };
   });
-  assert.deepEqual((await fetchActiveOrders(client)).map((item) => item.number), [1, 2, 3, 4, 5]);
+  const list = await fetchActiveOrders(client);
+  assert.deepEqual(list.orders.map((item) => item.number), [1, 2, 3, 4, 5]);
+  assert.deepEqual(list.broken, []);
   assert.equal(requests.length, 3);
   assert.equal(requests[0].url.searchParams.get('status'), 'in.(new,preparing,ready)');
 });
@@ -66,6 +68,30 @@ test('sends history filters and pagination to the server', async () => {
   assert.equal(params.get('customer_name'), 'ilike.%ana%');
   assert.equal(params.get('offset'), String(PAGE_SIZE));
   assert.equal(params.get('limit'), String(PAGE_SIZE));
+});
+
+test('one malformed order stays visible as a problem without hiding the others', async (t) => {
+  const log = t.mock.method(console, 'error', () => {});
+  const bad = { ...order(2), total: 'x', customer_name: 'Secreta' };
+  const { client } = fakeClient((url) => {
+    const after = Number(url.searchParams.get('number').slice('gt.'.length));
+    const rest = [order(1), bad, order(3)].filter((item) => item.number > after);
+    return { rows: rest.slice(0, 2), total: rest.length };
+  });
+  const list = await fetchActiveOrders(client);
+  assert.deepEqual(list.orders.map((item) => item.number), [1, 3]);
+  assert.deepEqual(list.broken, [{ id: bad.id, number: 2, source: 'web', status: 'new', customer_name: 'Secreta' }]);
+  assert.deepEqual(pendingAlerts([...list.orders, ...list.broken], new Set()).length, 3);
+  assert.equal(log.mock.callCount(), 1);
+  assert.doesNotMatch(JSON.stringify(log.mock.calls[0].arguments), /Secreta|351555/);
+});
+
+test('a page past the last one still reports the real total', async () => {
+  const { client, requests } = fakeClient((_url, count) =>
+    count === 1 ? { rows: { code: 'PGRST103', message: 'Requested range not satisfiable' }, status: 416 } : { rows: [], total: 30 });
+  const result = await fetchHistory(client, parseFilters(new URLSearchParams('estado=ready&pagina=9')));
+  assert.deepEqual(result, { orders: [], broken: [], total: 30 });
+  assert.equal(requests[1].url.searchParams.get('status'), 'eq.ready');
 });
 
 test('parses URL filters and ignores invalid values', () => {
@@ -151,14 +177,61 @@ h.it('reads only order columns that exist and staff may see', async () => {
 // Keep this last: the simulated browser stays global, and other tests must run as plain Node.
 test('panel rendering', async (t) => {
   const browser = new Window({ url: 'http://localhost/' });
-  Object.assign(globalThis, { window: browser, document: browser.document, IS_REACT_ACT_ENVIRONMENT: true });
+  Object.assign(globalThis, {
+    window: browser, document: browser.document, sessionStorage: browser.sessionStorage, HTMLElement: browser.HTMLElement,
+    FileList: browser.FileList, IS_REACT_ACT_ENVIRONMENT: true,
+  });
   const vite = await createServer({
-    configFile: false, appType: 'custom', logLevel: 'error',
+    // No env files: these tests must never be able to reach a real project.
+    configFile: false, envDir: false, appType: 'custom', logLevel: 'error',
     server: { middlewareMode: true, ws: false, watch: null }, optimizeDeps: { noDiscovery: true },
   });
   t.after(async () => {
     await vite.close();
     await browser.happyDOM.close();
+  });
+
+  await t.test('the printed ticket leaves out the staff-only note', async () => {
+    const { act, createElement } = await import('react');
+    const { createRoot } = await import('react-dom/client');
+    const { Ticket } = await vite.ssrLoadModule('/src/presentation/orderDetail/Ticket.tsx');
+    const root = createRoot(document.createElement('div'));
+    const printed = { ...order(3), customer_note: 'Sin timbre', internal_note: 'Debe dos pedidos' };
+    await act(async () => root.render(createElement(Ticket, { order: printed })));
+    const text = document.querySelector('.print-ticket').textContent;
+    assert.match(text, /Sin timbre/);
+    assert.doesNotMatch(text, /Debe dos pedidos/);
+    await act(async () => root.unmount());
+  });
+
+  await t.test('the manual order form keeps what was typed after leaving it', async () => {
+    const { act, createElement } = await import('react');
+    const { createRoot } = await import('react-dom/client');
+    const { createMemoryRouter, RouterProvider } = await import('react-router');
+    const { QueryClient, QueryClientProvider } = await vite.ssrLoadModule('@tanstack/react-query');
+    const { ManualOrderPage } = await vite.ssrLoadModule('/src/presentation/manualOrder/ManualOrderPage.tsx');
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(['catalog'], { flavors: [], sizes: [], combos: [] });
+    const open = async () => {
+      const router = createMemoryRouter([{ path: '/', element: createElement(ManualOrderPage) }]);
+      const container = document.createElement('div');
+      document.body.append(container);
+      const root = createRoot(container);
+      await act(async () => root.render(createElement(QueryClientProvider, { client }, createElement(RouterProvider, { router }))));
+      return { container, close: () => act(async () => root.unmount()) };
+    };
+    const first = await open();
+    const name = first.container.querySelector('input[name="name"]');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(browser.HTMLInputElement.prototype, 'value').set.call(name, 'Ana Test');
+      name.dispatchEvent(new browser.Event('input', { bubbles: true }));
+    });
+    await first.close();
+    const second = await open();
+    assert.equal(second.container.querySelector('input[name="name"]').value, 'Ana Test');
+    assert.match(second.container.textContent, /Descartar pedido/);
+    await second.close();
+    client.clear();
   });
 
   await t.test('every app route renders inside the toast layout', async () => {

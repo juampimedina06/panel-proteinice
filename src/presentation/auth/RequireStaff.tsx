@@ -1,18 +1,16 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { useMutation } from '@tanstack/react-query';
-import { signOut } from '../../core/auth/auth.actions.ts';
 import { resolveStaffGate } from '../../core/auth/staff.ts';
-import { getClient } from '../../core/supabase/client.ts';
 import { Button } from '../shared/Button.tsx';
 import { ErrorState, Loading } from '../shared/States.tsx';
 import { useUserId } from './AuthProvider.tsx';
+import { useSignOut } from './useSignOut.ts';
 import { useStaff } from './useStaff.ts';
 
 export function RequireStaff() {
   const userId = useUserId();
   const staff = useStaff();
   const location = useLocation();
-  const logout = useMutation({ mutationFn: () => signOut(getClient()) });
+  const logout = useSignOut();
   const gate = resolveStaffGate({ userId, staff: staff.data, failed: staff.isError });
 
   switch (gate) {

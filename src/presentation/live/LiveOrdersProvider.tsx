@@ -1,13 +1,14 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { fetchActiveOrders } from '../../core/orders/orders.actions.ts';
-import type { Order } from '../../core/orders/order.ts';
+import type { OrderList } from '../../core/orders/order.ts';
+import { FALLBACK_POLL_MS, LIVE_POLL_MS } from '../../core/orders/polling.ts';
 import { getClient } from '../../core/supabase/client.ts';
 import { useOrderAlerts } from './useOrderAlerts.ts';
 import { useRealtimeOrders, type Connection } from './useRealtimeOrders.ts';
 
 type LiveOrders = ReturnType<typeof useOrderAlerts> & {
-  active: UseQueryResult<Order[]>;
+  active: UseQueryResult<OrderList>;
   connection: Connection;
 };
 
@@ -25,8 +26,7 @@ export function LiveOrdersProvider({ children }: { children: ReactNode }) {
   const active = useQuery({
     queryKey: ['orders', 'active'],
     queryFn: () => fetchActiveOrders(getClient()),
-    // Polling covers a broken socket; the slow poll covers silently lost events.
-    refetchInterval: connection === 'live' ? 60_000 : 10_000,
+    refetchInterval: connection === 'live' ? LIVE_POLL_MS : FALLBACK_POLL_MS,
     refetchIntervalInBackground: true,
   });
   const alerts = useOrderAlerts(active.data);

@@ -61,5 +61,8 @@ To remove access, set `active = false` for that row. The panel then refuses that
 - A new web order rings, shows a notice and repeats every 30 seconds until someone opens it, silences it or moves it
   out of "new". Manual orders never ring.
 - Browsers only play sound after a first click or key press on the page. Keep the tab open and the device awake.
+  Tapping the sound button while it asks to be enabled only enables it.
+- A manual order being written is kept for the browser tab session until it is saved, discarded or you sign out, so a
+  retry after a connection problem does not create it twice. Requests give up after 12 seconds.
 - Silencing is remembered per device. Signing out only ends the session on that device.
 - If the live connection drops, the panel polls every 10 seconds and catches up on reconnect.

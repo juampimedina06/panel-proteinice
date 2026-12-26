@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { errorSummary } from '../errors/appError.ts';
 
 export const ORDER_STATUSES = ['new', 'preparing', 'ready', 'delivered', 'cancelled'] as const;
 export const ACTIVE_STATUSES = ['new', 'preparing', 'ready'] as const;
@@ -57,3 +58,51 @@ export type OrderItem = z.infer<typeof orderItemSchema>;
 export type Order = z.infer<typeof orderSchema>;
 export type OrderEvent = z.infer<typeof orderEventSchema>;
 export type OrderDetail = z.infer<typeof orderDetailSchema>;
+
+/** An order row that does not match the expected shape, reduced to what can still be shown. */
+export interface BrokenOrder {
+  id: string;
+  number: number | null;
+  source: Order['source'];
+  status: OrderStatus;
+  customer_name: string;
+}
+
+export interface OrderList {
+  orders: Order[];
+  broken: BrokenOrder[];
+}
+
+const reported = new Set<number | null>();
+
+function reportBroken(number: number | null, error: unknown): void {
+  if (reported.has(number)) return;
+  reported.add(number);
+  console.error('[pedidos] malformed order', { number, ...errorSummary(error) });
+}
+
+/** Row by row, so one malformed order cannot hide the others. */
+export function parseOrderRows(rows: unknown): OrderList {
+  const list: OrderList = { orders: [], broken: [] };
+  for (const row of z.array(z.unknown()).parse(rows)) {
+    const parsed = orderSchema.safeParse(row);
+    if (parsed.success) {
+      list.orders.push(parsed.data);
+      continue;
+    }
+    const raw = (row ?? {}) as Record<string, unknown>;
+    const number = typeof raw.number === 'number' ? raw.number : null;
+    const source = orderSchema.shape.source.safeParse(raw.source);
+    const status = orderSchema.shape.status.safeParse(raw.status);
+    list.broken.push({
+      id: typeof raw.id === 'string' ? raw.id : `broken-${number}`,
+      number,
+      // Unknown values default to what still rings the alert.
+      source: source.data ?? 'web',
+      status: status.data ?? 'new',
+      customer_name: typeof raw.customer_name === 'string' ? raw.customer_name : 'datos incompletos',
+    });
+    reportBroken(number, parsed.error);
+  }
+  return list;
+}

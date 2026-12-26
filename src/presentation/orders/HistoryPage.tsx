@@ -4,6 +4,7 @@ import { PAGE_SIZE, parseFilters } from '../../core/orders/filters.ts';
 import { Button } from '../shared/Button.tsx';
 import { Empty, ErrorState, Loading } from '../shared/States.tsx';
 import { useNow } from '../shared/useNow.ts';
+import { BrokenOrders } from './BrokenOrders.tsx';
 import { HistoryFiltersForm } from './HistoryFiltersForm.tsx';
 import { OrderCard } from './OrderCard.tsx';
 import { useHistory } from './useHistory.ts';
@@ -32,8 +33,9 @@ export function HistoryPage() {
       {history.data && (
         <>
           <p role="status" className="mb-2 text-sm text-muted">{history.data.total} pedidos</p>
-          {history.data.orders.length === 0 ? (
-            <Empty>No hay pedidos con esos filtros.</Empty>
+          <BrokenOrders orders={history.data.broken} />
+          {history.data.orders.length === 0 && history.data.broken.length === 0 ? (
+            <Empty>{history.data.total > 0 ? 'Esta página no tiene pedidos.' : 'No hay pedidos con esos filtros.'}</Empty>
           ) : (
             <div className={`grid gap-3 md:grid-cols-2 xl:grid-cols-3 ${history.isPlaceholderData ? 'opacity-60' : ''}`}>
               {history.data.orders.map((order) => <OrderCard key={order.id} order={order} now={now} basePath="/historial" showStatus />)}
