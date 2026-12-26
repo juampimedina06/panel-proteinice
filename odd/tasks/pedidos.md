@@ -47,7 +47,7 @@ Rules:
 
 ## Checklist
 
-- [ ] **T1** Database: migrations, permissions, functions, catalog seed, automated tests. Push needs user approval.
+- [x] **T1** Database: migrations, permissions, functions, catalog seed, automated tests. Push needs user approval.
 - [ ] **T2** Essential panel: login, live orders, sound, detail, payment, manual order.
 - [ ] **T3** Storefront: persist before confirming, catalog and votes from Supabase, optional WhatsApp button.
 - [ ] **T4** Management: products, stock, production, customers, Club.
@@ -63,4 +63,6 @@ Rules:
 ## Progress
 
 - Scaffold, Supabase CLI and project link ready. Hosted project verified empty: Postgres 17, one confirmed user, sign-up disabled.
-- Pending from user: `SUPABASE_SECRET_KEY` in the storefront `.env.local` (needed by T3).
+- `SUPABASE_SECRET_KEY` set by the user in the storefront `.env` and verified (HTTP 200).
+- T1 written in `40c5bdd` (delegated). `npm test`: 52/52, re-run by the parent. The dry run lists the 5 migrations. Real concurrency and hosted behavior are untested. Native review: medium, declined by the user for this candidate. Pushed to the hosted project with user approval; owner row "Proteinice" added (account shared by two people). Live check with the publishable key: catalog readable, all 11 private tables and staff functions denied, RLS on every table, `orders` in Realtime.
+- Do not run `config push`: `supabase/config.jsonc` has sign-up enabled, unlike the hosted project.
