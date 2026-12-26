@@ -5,6 +5,7 @@ import { MOVEMENT_LABEL, potKey } from '../../core/stock/stock.ts';
 import { useStaffList } from '../orderDetail/useOrder.ts';
 import { Field } from '../shared/Field.tsx';
 import { Pager } from '../shared/Pager.tsx';
+import { RowListBones } from '../shared/screenSkeletons.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { Empty } from '../shared/States.tsx';
 import { useUrlParams } from '../shared/useUrlParams.ts';
@@ -31,7 +32,7 @@ export function MovementHistory({ names }: { names: ReadonlyMap<string, string> 
           )}
         </Field>
       </div>
-      <QueryGate query={movements} label="Cargando historial…">
+      <QueryGate query={movements} label="Cargando historial…" skeleton={<RowListBones />}>
         {({ movements: rows, total }) => (
           <>
             {rows.length === 0 ? (

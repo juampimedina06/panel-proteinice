@@ -7,6 +7,7 @@ import { Button } from '../shared/Button.tsx';
 import { Field } from '../shared/Field.tsx';
 import { PageHeader } from '../shared/PageHeader.tsx';
 import { potNames } from '../shared/potNames.ts';
+import { ProductionBones } from '../shared/screenSkeletons.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { useNow } from '../shared/useNow.ts';
 import { useUrlParams } from '../shared/useUrlParams.ts';
@@ -39,9 +40,9 @@ export default function ProductionPage() {
           Imprimir
         </Button>
       </div>
-      <QueryGate query={catalog}>
+      <QueryGate query={catalog} label="Calculando producción…" skeleton={<ProductionBones />}>
         {(products) => (
-          <QueryGate query={production} label="Calculando producción…">
+          <QueryGate query={production} label="Calculando producción…" skeleton={<ProductionBones />}>
             {(data) => {
               const names = potNames(products);
               return (

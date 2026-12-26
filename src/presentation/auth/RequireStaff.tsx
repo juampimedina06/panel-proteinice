@@ -1,7 +1,9 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { resolveStaffGate } from '../../core/auth/staff.ts';
 import { Button } from '../shared/Button.tsx';
-import { ErrorState, Loading } from '../shared/States.tsx';
+import { ShellSkeleton } from '../app/routeSkeletons.tsx';
+import { loadError } from '../shared/loadError.ts';
+import { ErrorState } from '../shared/States.tsx';
 import { useUserId } from './AuthProvider.tsx';
 import { useSignOut } from './useSignOut.ts';
 import { useStaff } from './useStaff.ts';
@@ -11,11 +13,11 @@ export function RequireStaff() {
   const staff = useStaff();
   const location = useLocation();
   const logout = useSignOut();
-  const gate = resolveStaffGate({ userId, staff: staff.data, failed: staff.isError });
+  const gate = resolveStaffGate({ userId, staff: staff.data, failed: Boolean(userId && loadError(staff)) });
 
   switch (gate) {
     case 'loading':
-      return <Loading label="Verificando tu acceso…" />;
+      return <ShellSkeleton pathname={location.pathname} />;
     case 'signed_out':
       return <Navigate to="/ingresar" replace state={{ from: location.pathname + location.search }} />;
     case 'allowed':
@@ -31,7 +33,7 @@ export function RequireStaff() {
               </p>
             </div>
           ) : (
-            <ErrorState error={staff.error} onRetry={() => void staff.refetch()} />
+            <ErrorState error={loadError(staff)} onRetry={() => void staff.refetch()} />
           )}
           <Button onClick={() => logout.mutate()} pending={logout.isPending} pendingText="Saliendo…">Cerrar sesión</Button>
         </main>

@@ -11,7 +11,10 @@ import { useOrderMutation } from '../orders/useOrderMutation.ts';
 import { StatusBadge } from '../orders/StatusBadge.tsx';
 import { Button } from '../shared/Button.tsx';
 import { Dialog } from '../shared/Dialog.tsx';
-import { Empty, ErrorState, Loading } from '../shared/States.tsx';
+import { loadError } from '../shared/loadError.ts';
+import { DetailBones } from '../shared/screenSkeletons.tsx';
+import { SkeletonRegion } from '../shared/Skeleton.tsx';
+import { Empty, ErrorState } from '../shared/States.tsx';
 import { useNow } from '../shared/useNow.ts';
 import { AmountsSection } from './AmountsSection.tsx';
 import { ClubSection } from './ClubSection.tsx';
@@ -31,6 +34,7 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
   const { pending, acknowledge } = useLiveOrders();
   const now = useNow();
   const order = query.data;
+  const error = loadError(query);
   // One mutation for every status change, so they cannot overlap.
   const mutation = useOrderMutation(orderId);
 
@@ -51,8 +55,8 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
         </div>
       ) : undefined}>
       <AlertBanner />
-      {query.isError && <div className="mb-3"><ErrorState error={query.error} onRetry={() => void query.refetch()} /></div>}
-      {query.isPending && !query.isError && <Loading />}
+      {error !== null && <div className="mb-3"><ErrorState error={error} onRetry={() => void query.refetch()} /></div>}
+      {query.isPending && error === null && <SkeletonRegion label="Cargando pedido…"><DetailBones /></SkeletonRegion>}
       {order === null && <Empty>No encontramos ese pedido.</Empty>}
       {order && (
         <div className="flex flex-col gap-4">
@@ -68,7 +72,7 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
           </div>
           <StatusProgress order={order} mutation={mutation} />
           <CustomerSection order={order} />
-          <ClubSection orderId={order.id} />
+          <ClubSection orderId={order.id} expected={order.order_items.some((item) => item.cart_key.startsWith('c|club|'))} />
           <AmountsSection order={order} />
           <PaymentSection order={order} />
           <NoteSection order={order} />

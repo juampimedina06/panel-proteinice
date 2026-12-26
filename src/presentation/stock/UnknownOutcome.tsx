@@ -22,7 +22,7 @@ export function UnknownOutcome({ name, pots, onCheck, onRelease }: Props) {
           <Button onClick={onRelease}>Ya lo revisé, habilitar</Button>
         </>
       ) : (
-        <Button pending={checking} onClick={async () => {
+        <Button pending={checking} pendingText="Leyendo…" onClick={async () => {
           setChecking(true);
           setChecked(await onCheck());
           setChecking(false);

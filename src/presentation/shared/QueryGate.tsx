@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { CardBones, SkeletonRegion } from './Skeleton.tsx';
+import { loadError } from './loadError.ts';
+import { LineBones } from './screenSkeletons.tsx';
+import { SkeletonRegion } from './Skeleton.tsx';
 import { ErrorState } from './States.tsx';
 
 interface Props<T> {
@@ -12,13 +14,14 @@ interface Props<T> {
 }
 
 /** Loading and error states for a screen. Data already shown stays while a refresh fails. */
-export function QueryGate<T>({ query, label, skeleton = <CardBones />, children }: Props<T>) {
+export function QueryGate<T>({ query, label, skeleton = <LineBones />, children }: Props<T>) {
+  const error = loadError(query);
   return (
     <>
-      {query.isError && <div className="mb-3"><ErrorState error={query.error} onRetry={() => void query.refetch()} /></div>}
+      {error !== null && <div className="mb-3"><ErrorState error={error} onRetry={() => void query.refetch()} /></div>}
       {query.data !== undefined
         ? children(query.data)
-        : !query.isError && <SkeletonRegion {...(label && { label })}>{skeleton}</SkeletonRegion>}
+        : error === null && <SkeletonRegion {...(label && { label })}>{skeleton}</SkeletonRegion>}
     </>
   );
 }

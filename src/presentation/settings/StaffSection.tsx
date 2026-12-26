@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ROLE_LABEL } from '../../core/staff/members.ts';
 import { useUserId } from '../auth/AuthProvider.tsx';
 import { Button } from '../shared/Button.tsx';
+import { RowListBones } from '../shared/screenSkeletons.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { Section } from '../shared/Section.tsx';
 import { AddMemberForm } from './AddMemberForm.tsx';
@@ -20,7 +21,7 @@ export function StaffSection() {
         Conviene una cuenta por persona: se ve quién hizo cada cambio y se le puede sacar el acceso a una sin cambiar la contraseña de todos.
       </p>
       <div className="grid items-start gap-3 lg:grid-cols-2">
-        <QueryGate query={members} label="Cargando vendedores…">
+        <QueryGate query={members} label="Cargando vendedores…" skeleton={<RowListBones count={3} />}>
           {(list) => {
             const member = list.find((row) => row.user_id === editing);
             return (

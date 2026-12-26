@@ -1,5 +1,6 @@
 import { useStaff } from '../auth/useStaff.ts';
 import { PageHeader } from '../shared/PageHeader.tsx';
+import { ProductsBones } from '../shared/screenSkeletons.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { Section } from '../shared/Section.tsx';
 import { ComboCard } from './ComboCard.tsx';
@@ -14,7 +15,7 @@ export default function ProductsPage() {
     <>
       <PageHeader title="Productos"
         help={`La tienda tarda alrededor de medio minuto en mostrar los cambios.${canEdit ? '' : ' Solo los dueños pueden editar: acá los podés consultar.'}`} />
-      <QueryGate query={products} label="Cargando productos…">
+      <QueryGate query={products} label="Cargando productos…" skeleton={<ProductsBones />}>
         {({ flavors, sizes, combos }) => (
           <>
             <Section title="Sabores">

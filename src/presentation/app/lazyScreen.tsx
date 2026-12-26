@@ -1,11 +1,10 @@
-import { lazy, Suspense, type ComponentType } from 'react';
-import { Loading } from '../shared/States.tsx';
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 
 /** A screen whose code is downloaded the first time it is opened. */
-export function lazyScreen(load: () => Promise<{ default: ComponentType }>) {
+export function lazyScreen(load: () => Promise<{ default: ComponentType }>, fallback: ReactNode) {
   const Screen = lazy(load);
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={fallback}>
       <Screen />
     </Suspense>
   );

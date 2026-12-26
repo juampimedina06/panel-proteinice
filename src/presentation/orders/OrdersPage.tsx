@@ -2,7 +2,10 @@ import { Outlet, useSearchParams } from 'react-router';
 import { ACTIVE_STATUSES, type ActiveStatus } from '../../core/orders/order.ts';
 import { useLiveOrders } from '../live/LiveOrdersProvider.tsx';
 import { PageHeader } from '../shared/PageHeader.tsx';
-import { Empty, ErrorState, Loading } from '../shared/States.tsx';
+import { loadError } from '../shared/loadError.ts';
+import { BoardBones } from '../shared/screenSkeletons.tsx';
+import { SkeletonRegion } from '../shared/Skeleton.tsx';
+import { Empty, ErrorState } from '../shared/States.tsx';
 import { useNow } from '../shared/useNow.ts';
 import { BrokenOrders } from './BrokenOrders.tsx';
 import { OrderCard } from './OrderCard.tsx';
@@ -14,13 +17,14 @@ export function OrdersPage() {
   const [params, setParams] = useSearchParams();
   const tab: ActiveStatus = ACTIVE_STATUSES.find((status) => status === params.get('tab')) ?? 'new';
   const now = useNow();
+  const error = loadError(active);
 
   return (
     <>
       <PageHeader title="Pedidos" help="El botón amarillo pasa cada pedido al paso siguiente." />
-      {active.isError && <div className="mb-3"><ErrorState error={active.error} onRetry={() => void active.refetch()} /></div>}
+      {error !== null && <div className="mb-3"><ErrorState error={error} onRetry={() => void active.refetch()} /></div>}
       {active.isPending ? (
-        !active.isError && <Loading label="Cargando pedidos…" />
+        error === null && <SkeletonRegion label="Cargando pedidos…"><BoardBones /></SkeletonRegion>
       ) : active.data && (
         <>
           <BrokenOrders orders={active.data.broken} />

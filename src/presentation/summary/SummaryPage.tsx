@@ -3,6 +3,7 @@ import { dayCount, parsePeriod, periodRange, previousRange, type Range } from '.
 import { fillDays, totals } from '../../core/reports/sales.ts';
 import { PageHeader } from '../shared/PageHeader.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
+import { RankBones, SalesBones } from '../shared/screenSkeletons.tsx';
 import { Empty } from '../shared/States.tsx';
 import { useNow } from '../shared/useNow.ts';
 import { useUrlParams } from '../shared/useUrlParams.ts';
@@ -33,7 +34,7 @@ export default function SummaryPage() {
       <PeriodPicker period={period} range={range} from={from} to={to} onChange={change} />
       {range && (
         <>
-          <QueryGate query={sales} label="Cargando ventas…">
+          <QueryGate query={sales} label="Cargando ventas…" skeleton={<SalesBones />}>
             {(rows) => (
               <>
                 <StatTiles totals={totals(rows)} previous={previous.data && totals(previous.data)} against={against(range)} />
@@ -55,7 +56,7 @@ export default function SummaryPage() {
           </details>
           <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
             <BreakdownSection query={breakdown} />
-            <QueryGate query={votes} label="Cargando votos…">
+            <QueryGate query={votes} label="Cargando votos…" skeleton={<RankBones />}>
               {(rows) => (
                 <RankList title="Voto del próximo sabor" note="Votos actuales, sin importar el período." empty="No hay candidatos cargados."
                   items={[...rows].sort((a, b) => b.votes - a.votes).map((row) => ({

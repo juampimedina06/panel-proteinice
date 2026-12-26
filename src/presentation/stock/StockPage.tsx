@@ -2,6 +2,7 @@ import { useCatalog } from '../manualOrder/useCatalog.ts';
 import { isLowStock, potKey } from '../../core/stock/stock.ts';
 import { PageHeader } from '../shared/PageHeader.tsx';
 import { potNames } from '../shared/potNames.ts';
+import { StockGridBones } from '../shared/screenSkeletons.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { Section } from '../shared/Section.tsx';
 import { MovementHistory } from './MovementHistory.tsx';
@@ -18,12 +19,12 @@ export default function StockPage() {
   return (
     <>
       <PageHeader title="Stock" help="Potes libres. Con control, cada pedido nuevo los descuenta y al cancelarlo vuelven." />
-      <QueryGate query={catalog} label="Cargando catálogo…">
+      <QueryGate query={catalog} label="Cargando stock…" skeleton={<StockGridBones />}>
         {(data) => {
           const names = potNames(data);
           return (
             <>
-              <QueryGate query={stock} label="Cargando stock…">
+              <QueryGate query={stock} label="Cargando stock…" skeleton={<StockGridBones />}>
                 {(rows) => {
                   const low = rows.filter(isLowStock).length;
                   const byKey = new Map(rows.map((row) => [potKey(row.flavor_id, row.size_id), row]));

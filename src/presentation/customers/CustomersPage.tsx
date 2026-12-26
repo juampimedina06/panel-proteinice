@@ -5,6 +5,7 @@ import { Button } from '../shared/Button.tsx';
 import { Field } from '../shared/Field.tsx';
 import { PageHeader } from '../shared/PageHeader.tsx';
 import { Pager } from '../shared/Pager.tsx';
+import { CustomersBones } from '../shared/screenSkeletons.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { Empty } from '../shared/States.tsx';
 import { useUrlParams } from '../shared/useUrlParams.ts';
@@ -30,7 +31,7 @@ export default function CustomersPage() {
         </div>
         <Button type="submit" aria-label="Buscar"><Search aria-hidden className="size-5" /></Button>
       </form>
-      <QueryGate query={customers} label="Cargando clientes…">
+      <QueryGate query={customers} label="Cargando clientes…" skeleton={<CustomersBones />}>
         {({ customers: rows, total }) => (
           <>
             <p role="status" className="mb-3 font-bold">{total} clientes</p>

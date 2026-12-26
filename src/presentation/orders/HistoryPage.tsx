@@ -3,7 +3,10 @@ import { Outlet, useSearchParams } from 'react-router';
 import { PAGE_SIZE, parseFilters } from '../../core/orders/filters.ts';
 import { Button } from '../shared/Button.tsx';
 import { PageHeader } from '../shared/PageHeader.tsx';
-import { Empty, ErrorState, Loading } from '../shared/States.tsx';
+import { loadError } from '../shared/loadError.ts';
+import { OrderGridBones } from '../shared/screenSkeletons.tsx';
+import { SkeletonRegion } from '../shared/Skeleton.tsx';
+import { Empty, ErrorState } from '../shared/States.tsx';
 import { useNow } from '../shared/useNow.ts';
 import { BrokenOrders } from './BrokenOrders.tsx';
 import { HistoryFiltersForm } from './HistoryFiltersForm.tsx';
@@ -15,6 +18,7 @@ export function HistoryPage() {
   const filters = useMemo(() => parseFilters(params), [params]);
   const history = useHistory(filters);
   const now = useNow();
+  const error = loadError(history);
   const pages = Math.max(1, Math.ceil((history.data?.total ?? 0) / PAGE_SIZE));
 
   const change = (name: string, value: string) => {
@@ -29,8 +33,8 @@ export function HistoryPage() {
     <>
       <PageHeader title="Historial" help="Todos los pedidos. Tocá uno para ver el detalle." />
       <HistoryFiltersForm filters={filters} onChange={change} onClear={() => setParams({}, { replace: true })} />
-      {history.isError && <div className="mb-3"><ErrorState error={history.error} onRetry={() => void history.refetch()} /></div>}
-      {history.isPending && !history.isError && <Loading />}
+      {error !== null && <div className="mb-3"><ErrorState error={error} onRetry={() => void history.refetch()} /></div>}
+      {history.isPending && error === null && <SkeletonRegion label="Cargando pedidos…"><OrderGridBones /></SkeletonRegion>}
       {history.data && (
         <>
           <p role="status" className="mb-3 font-bold">{history.data.total} pedidos</p>

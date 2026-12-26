@@ -4,6 +4,7 @@ import { DELIVERED_PER_PAGE } from '../../core/club/club.actions.ts';
 import { today as todayOf } from '../../core/orders/dates.ts';
 import { PageHeader } from '../shared/PageHeader.tsx';
 import { Pager } from '../shared/Pager.tsx';
+import { DeliveryBones } from '../shared/screenSkeletons.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { useNow } from '../shared/useNow.ts';
 import { useUrlParams } from '../shared/useUrlParams.ts';
@@ -14,7 +15,7 @@ function Delivered({ today, empty }: { today: string; empty: string }) {
   const { page, change } = useUrlParams();
   const delivered = useDeliveredPage(page);
   return (
-    <QueryGate query={delivered} label="Cargando entregas…">
+    <QueryGate query={delivered} label="Cargando entregas…" skeleton={<DeliveryBones count={3} />}>
       {({ deliveries, total }) => (
         <>
           <DeliveryList deliveries={deliveries} today={today} empty={empty} />
@@ -29,12 +30,12 @@ function Pending({ view, today, empty }: { view: Exclude<ClubView, 'entregadas'>
   const pending = usePendingDeliveries();
   const done = useDeliveredThisWeek(today);
   return (
-    <QueryGate query={pending} label="Cargando entregas…">
+    <QueryGate query={pending} label="Cargando entregas…" skeleton={<DeliveryBones count={3} />}>
       {(rows) => {
         const groups = splitPending(rows, today);
         if (view !== 'semana') return <DeliveryList deliveries={groups[view]} today={today} empty={empty} />;
         return (
-          <QueryGate query={done}>
+          <QueryGate query={done} label="Cargando entregas…" skeleton={<DeliveryBones count={3} />}>
             {(delivered) => (
               <>
                 {groups.atrasadas.length > 0 && (

@@ -2,6 +2,7 @@ import { ArrowLeft, MessageCircle, Phone } from 'lucide-react';
 import { Link, Outlet, useParams } from 'react-router';
 import { contactLink, greeting } from '../../core/orders/whatsapp.ts';
 import { buttonClass } from '../shared/Button.tsx';
+import { CustomerBones, CustomerHistoryBones } from '../shared/screenSkeletons.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { Empty } from '../shared/States.tsx';
 import { CustomerForm } from './CustomerForm.tsx';
@@ -18,7 +19,7 @@ function CustomerDetail({ customerId }: { customerId: string }) {
         <ArrowLeft aria-hidden className="size-5" />
         Volver a clientes
       </Link>
-      <QueryGate query={customer}>
+      <QueryGate query={customer} label="Cargando cliente…" skeleton={<CustomerBones />}>
         {(data) => {
           if (!data) return <Empty>No encontramos ese cliente.</Empty>;
           const whatsapp = contactLink(data.phone, greeting(data.name));
@@ -38,7 +39,7 @@ function CustomerDetail({ customerId }: { customerId: string }) {
               </div>
               <div className="grid items-start gap-4 xl:grid-cols-2">
                 <CustomerForm customer={data} />
-                <QueryGate query={orders} label="Cargando pedidos…">
+                <QueryGate query={orders} label="Cargando pedidos…" skeleton={<CustomerHistoryBones />}>
                   {(list) => <CustomerHistory customerId={customerId} list={list} />}
                 </QueryGate>
               </div>

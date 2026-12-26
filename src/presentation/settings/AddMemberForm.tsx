@@ -42,7 +42,7 @@ export function AddMemberForm() {
         )}
       </Field>
       <MutationError error={add.error} />
-      <Button type="submit" variant="primary" className="self-start" pending={add.isPending}>Agregar</Button>
+      <Button type="submit" variant="primary" className="self-start" pending={add.isPending} pendingText="Agregando…">Agregar</Button>
     </form>
   );
 }

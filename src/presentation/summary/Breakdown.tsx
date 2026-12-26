@@ -3,7 +3,10 @@ import { pesos } from '../../core/money.ts';
 import type { Breakdown } from '../../core/reports/breakdown.ts';
 import { MODE_LABEL } from '../orders/statusConfig.ts';
 import { potImage } from '../shared/productArt.ts';
-import { ErrorState, Loading } from '../shared/States.tsx';
+import { loadError } from '../shared/loadError.ts';
+import { RankBones } from '../shared/screenSkeletons.tsx';
+import { SkeletonRegion } from '../shared/Skeleton.tsx';
+import { ErrorState } from '../shared/States.tsx';
 import { RankList } from './RankList.tsx';
 import type { useBreakdown } from './useReports.ts';
 
@@ -35,14 +38,21 @@ function lists({ flavors, sizes, combos, delivery, source }: Breakdown) {
 /** Needs a newer database function than the rest of the summary, so it fails on its own. */
 export function BreakdownSection({ query }: { query: ReturnType<typeof useBreakdown> }) {
   if (query.data === undefined) {
-    if (!query.isError) return <Loading label="Cargando lo más vendido…" />;
-    if (toAppError(query.error).code !== 'missing_function') {
-      return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
+    const error = loadError(query);
+    if (error === null) {
+      return (
+        <SkeletonRegion label="Cargando lo más vendido…" className="md:col-span-2">
+          <div className="grid gap-4 md:grid-cols-2"><RankBones /><RankBones /></div>
+        </SkeletonRegion>
+      );
+    }
+    if (toAppError(error).code !== 'missing_function') {
+      return <ErrorState error={error} onRetry={() => void query.refetch()} />;
     }
     return (
       <p role="status" data-tone="warn" className="notice flex-col">
         <strong className="block">Lo más vendido y las divisiones por entrega y origen todavía no se pueden ver.</strong>
-        <span className="text-muted">{toAppError(query.error).message}</span>
+        <span className="text-muted">{toAppError(error).message}</span>
       </p>
     );
   }

@@ -3,6 +3,7 @@ import { CANDIDATE_NAME_LIMITS, candidateNameError, type Candidate } from '../..
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '../shared/Button.tsx';
 import { Field } from '../shared/Field.tsx';
+import { CandidateBones } from '../shared/screenSkeletons.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { Section } from '../shared/Section.tsx';
 import { StaleNotice } from '../shared/StaleNotice.tsx';
@@ -58,7 +59,7 @@ export function VoteSection({ canEdit }: { canEdit: boolean }) {
   return (
     <Section title="Votación del próximo sabor">
       <p className="mb-2 text-sm text-muted">La web muestra los candidatos que se pueden votar. Los votos se ven en Resumen.</p>
-      <QueryGate query={candidates} label="Cargando candidatos…">
+      <QueryGate query={candidates} label="Cargando candidatos…" skeleton={<CandidateBones />}>
         {(rows) => (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             {rows.map((candidate) => <CandidateCard key={candidate.id} candidate={candidate} canEdit={canEdit} />)}

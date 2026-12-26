@@ -15,7 +15,10 @@ import { Field } from '../shared/Field.tsx';
 import { PageHeader } from '../shared/PageHeader.tsx';
 import { lineImages } from '../shared/productArt.ts';
 import { LineThumb } from '../shared/PotImage.tsx';
-import { ErrorState, Loading } from '../shared/States.tsx';
+import { loadError } from '../shared/loadError.ts';
+import { ManualBones } from '../shared/screenSkeletons.tsx';
+import { SkeletonRegion } from '../shared/Skeleton.tsx';
+import { ErrorState } from '../shared/States.tsx';
 import { ProductPicker } from './ProductPicker.tsx';
 import { useCatalog } from './useCatalog.ts';
 import { useOrderDraft } from './useOrderDraft.ts';
@@ -202,10 +205,10 @@ export function ManualOrderPage() {
       <PageHeader title="Nuevo pedido" help="Elegí los productos, completá el cliente y guardá." />
       {catalog.data ? (
         <ManualOrderForm catalog={catalog.data} />
-      ) : catalog.isError ? (
-        <ErrorState error={catalog.error} onRetry={() => void catalog.refetch()} />
+      ) : loadError(catalog) !== null ? (
+        <ErrorState error={loadError(catalog)} onRetry={() => void catalog.refetch()} />
       ) : (
-        <Loading label="Cargando catálogo…" />
+        <SkeletonRegion label="Cargando catálogo…"><ManualBones /></SkeletonRegion>
       )}
     </>
   );
