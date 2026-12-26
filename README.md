@@ -45,7 +45,9 @@ supabase/         Migrations (see docs/database.md before changing anything)
 tests/
 ```
 
-New sections are added in `src/presentation/layout/navigation.ts` and `src/presentation/app/router.tsx`.
+New sections are added in `src/presentation/layout/navigation.ts` and `src/presentation/app/router.tsx`. Screens other
+than the live board are downloaded when first opened; if that fails (offline, or a new deploy removed the old files) the
+screen offers to reload while the rest of the panel keeps working.
 
 ## Screens
 
