@@ -79,3 +79,5 @@ Rules:
 - Follow-ups (non-blocking): staff edits have no concurrent-change check; assert combo revenue in `tests/sales-breakdown.test.js`.
 - T5 migration applied with user approval. Live check: both functions denied to the public role, existing orders, customers and staff unchanged. The signed-in result of each function still needs a look by the user.
 - Next: publishing (hosting, domain, environment variables, GitHub push), all pending user decisions. Nothing has been pushed.
+- Flavors added: migration `20261226091500_add_dubai_and_menta_flavors.sql` applied with user approval and checked live (dubai and menta on sale with stock rows, menta out of the vote). 148/148 tests pass.
+- Panel published to GitHub (`main`); storefront pushed on `feat/supabase-orders`, not merged.
