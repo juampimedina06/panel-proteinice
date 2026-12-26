@@ -25,11 +25,11 @@ export function AppLayout() {
         <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line bg-panel pb-[env(safe-area-inset-bottom)] lg:static lg:flex-col lg:gap-1 lg:border-0 lg:bg-transparent">
           {NAV_ITEMS.map(({ to, label, icon: Icon, badge }) => (
             <Link key={to} to={to} aria-current={current === to ? 'page' : undefined}
-              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-2 text-sm font-semibold lg:min-h-11 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 ${current === to ? 'bg-raised text-ice' : 'text-muted hover:text-ink'}`}>
+              className={`relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-2 text-sm font-semibold lg:min-h-11 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 ${current === to ? 'bg-raised text-ice' : 'text-muted hover:text-ink'}`}>
               <Icon aria-hidden className="size-5" />
               {label}
               {badge && newOrders > 0 && (
-                <span className="rounded-full bg-amber px-2 text-sm font-bold text-navy lg:ml-auto">
+                <span className="absolute top-1 left-[58%] rounded-full bg-amber px-2 text-sm font-bold text-navy lg:static lg:ml-auto">
                   {newOrders}<span className="sr-only"> nuevos</span>
                 </span>
               )}

@@ -31,7 +31,7 @@ function ComboRow({ catalog, combo, cart, onChange }: Omit<Props, 'mode'> & { co
       ) : (
         <div className="flex flex-wrap items-end gap-2">
           {splits.length > 1 ? (
-            <div className="min-w-48 flex-1">
+            <div className="min-w-64 flex-1">
               <Field label={`Sabores de ${combo.name}`}>
                 {(aria) => (
                   <select {...aria} className="input" value={split} onChange={(event) => setChoice(Number(event.target.value))}>
