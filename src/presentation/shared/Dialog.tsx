@@ -39,7 +39,7 @@ export function Dialog({ title, variant, onClose, children, footer }: Props) {
       <div className={`flex flex-col ${variant === 'modal' ? 'max-h-full' : 'h-full'}`}>
         <header className="flex items-center justify-between gap-3 border-b border-line bg-overlay px-4 py-3">
           <h2 id={titleId} className="font-display text-xl font-bold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="grid size-11 place-items-center rounded-lg hover:bg-raised">
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-raised">
             <X aria-hidden />
           </button>
         </header>

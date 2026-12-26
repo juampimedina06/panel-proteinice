@@ -24,11 +24,11 @@ export function CustomerHistory({ customerId, list }: { customerId: string; list
     <section aria-label="Historial de pedidos">
       <BrokenOrders orders={list.broken} />
       {list.broken.length > 0 && <p className="mb-2 text-amber">Los totales no incluyen esos pedidos.</p>}
-      <dl className="panel mb-4 grid gap-3 sm:grid-cols-3">
+      <dl className="panel cards mb-4 gap-3! [--card-min:12rem]">
         {stats.map(([label, value]) => (
           <div key={label} className="sunken p-3">
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="font-display text-2xl font-bold">{value}</dd>
+            <dd className="font-display text-xl font-bold [overflow-wrap:normal]">{value}</dd>
           </div>
         ))}
       </dl>

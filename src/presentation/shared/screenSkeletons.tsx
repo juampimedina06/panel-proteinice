@@ -216,7 +216,7 @@ export function CustomersBones() {
 export function CustomerHistoryBones() {
   return (
     <div className="flex flex-col gap-3">
-      <div className="panel grid gap-3 sm:grid-cols-3">{times(3, (index) => <Bone key={index} className="h-18 w-full" />)}</div>
+      <div className="panel cards gap-3! [--card-min:12rem]">{times(3, (index) => <Bone key={index} className="h-18 w-full" />)}</div>
       {times(2, (index) => <LineBones key={index} lines={2} />)}
     </div>
   );
