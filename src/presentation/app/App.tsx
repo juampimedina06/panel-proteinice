@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router/dom';
 import { isSupabaseConfigured } from '../../core/supabase/client.ts';
 import { AuthProvider } from '../auth/AuthProvider.tsx';
-import { ToastProvider } from '../shared/Toasts.tsx';
 import { router } from './router.tsx';
 
 const queryClient = new QueryClient({
@@ -20,9 +19,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <ToastProvider>
-          <RouterProvider router={router} />
-        </ToastProvider>
+        <RouterProvider router={router} />
       </AuthProvider>
     </QueryClientProvider>
   );

@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from 'react-router';
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
 import { LoginPage } from '../auth/LoginPage.tsx';
 import { RequireStaff } from '../auth/RequireStaff.tsx';
 import { AppLayout } from '../layout/AppLayout.tsx';
@@ -7,8 +7,9 @@ import { ManualOrderPage } from '../manualOrder/ManualOrderPage.tsx';
 import { OrderDetailRoute } from '../orderDetail/OrderDetailRoute.tsx';
 import { HistoryPage } from '../orders/HistoryPage.tsx';
 import { OrdersPage } from '../orders/OrdersPage.tsx';
+import { RootLayout } from './RootLayout.tsx';
 
-export const router = createBrowserRouter([
+const routes: RouteObject[] = [
   { path: '/ingresar', element: <LoginPage /> },
   {
     element: <RequireStaff />,
@@ -28,4 +29,6 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '*', element: <Navigate to="/pedidos" replace /> },
-]);
+];
+
+export const router = createBrowserRouter([{ element: <RootLayout />, children: routes }]);
