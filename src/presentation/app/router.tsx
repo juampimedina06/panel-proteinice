@@ -34,6 +34,7 @@ const screens: RouteObject[] = [
   { path: '/produccion', element: lazyScreen(() => import('../production/ProductionPage.tsx')), children: orderDetail },
   { path: '/clientes', element: lazyScreen(() => import('../customers/CustomersPage.tsx')) },
   { path: '/clientes/:customerId', element: lazyScreen(() => import('../customers/CustomerPage.tsx')), children: orderDetail },
+  { path: '/resumen', element: lazyScreen(() => import('../summary/SummaryPage.tsx')) },
   { path: '/club', element: lazyScreen(() => import('../club/ClubPage.tsx')), children: orderDetail },
 ];
 
