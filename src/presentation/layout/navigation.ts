@@ -1,6 +1,9 @@
 import { CalendarCheck, ChartColumn, ChefHat, ClipboardList, History, IceCreamCone, Package, PlusCircle, Settings, Users, type LucideIcon } from 'lucide-react';
 
+export const NAV_GROUPS = ['Pedidos', 'Tienda', 'Clientes', 'Gestión'] as const;
+
 export interface NavItem {
+  group: (typeof NAV_GROUPS)[number];
   to: string;
   label: string;
   icon: LucideIcon;
@@ -18,14 +21,14 @@ export function activeItem(pathname: string): string | undefined {
 
 /** Only screens that exist. Add new sections here. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/pedidos', label: 'Pedidos', icon: ClipboardList, badge: true, primary: true },
-  { to: '/pedidos/nuevo', label: 'Nuevo', icon: PlusCircle, primary: true },
-  { to: '/historial', label: 'Historial', icon: History, primary: true },
-  { to: '/productos', label: 'Productos', icon: IceCreamCone },
-  { to: '/stock', label: 'Stock', icon: Package },
-  { to: '/produccion', label: 'Producción', icon: ChefHat },
-  { to: '/clientes', label: 'Clientes', icon: Users },
-  { to: '/club', label: 'Club', icon: CalendarCheck },
-  { to: '/resumen', label: 'Resumen', icon: ChartColumn },
-  { to: '/configuracion', label: 'Configuración', icon: Settings },
+  { group: 'Pedidos', to: '/pedidos', label: 'Pedidos', icon: ClipboardList, badge: true, primary: true },
+  { group: 'Pedidos', to: '/pedidos/nuevo', label: 'Nuevo', icon: PlusCircle, primary: true },
+  { group: 'Pedidos', to: '/historial', label: 'Historial', icon: History, primary: true },
+  { group: 'Tienda', to: '/productos', label: 'Productos', icon: IceCreamCone },
+  { group: 'Tienda', to: '/stock', label: 'Stock', icon: Package },
+  { group: 'Tienda', to: '/produccion', label: 'Producción', icon: ChefHat },
+  { group: 'Clientes', to: '/clientes', label: 'Clientes', icon: Users },
+  { group: 'Clientes', to: '/club', label: 'Club', icon: CalendarCheck },
+  { group: 'Gestión', to: '/resumen', label: 'Resumen', icon: ChartColumn },
+  { group: 'Gestión', to: '/configuracion', label: 'Configuración', icon: Settings },
 ];

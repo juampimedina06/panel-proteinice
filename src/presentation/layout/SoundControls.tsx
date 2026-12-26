@@ -17,7 +17,7 @@ export function SoundControls() {
 
   return (
     <>
-      <Button variant="ghost" aria-pressed={soundOn} aria-label={label} title={label}
+      <Button variant="ghost" className="lg:justify-start" aria-pressed={soundOn} aria-label={label} title={label}
         onPointerDown={rememberLock}
         onKeyDown={rememberLock}
         onClick={() => {
@@ -31,7 +31,7 @@ export function SoundControls() {
         <span className="hidden text-left text-sm lg:inline">{label}</span>
       </Button>
       {permission === 'default' && (
-        <Button variant="ghost" aria-label="Activar avisos del navegador"
+        <Button variant="ghost" className="lg:justify-start" aria-label="Activar avisos del navegador"
           onClick={() => void Notification.requestPermission().then(setPermission)}>
           <Bell aria-hidden className="size-5" />
           <span className="hidden text-left text-sm lg:inline">Activar avisos del navegador</span>

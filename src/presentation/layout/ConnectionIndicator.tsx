@@ -13,7 +13,7 @@ export function ConnectionIndicator() {
   const { connection, active } = useLiveOrders();
   const state = active.isError && connection !== 'offline' ? { label: 'Error al actualizar', dot: 'bg-danger' } : CONNECTION[connection];
   return (
-    <p role="status" className="flex items-center gap-2 text-sm text-muted">
+    <p role="status" className="flex items-center gap-2 px-2 text-sm font-semibold text-muted">
       <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${state.dot}`} />
       {state.label}
     </p>

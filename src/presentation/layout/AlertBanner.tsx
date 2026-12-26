@@ -7,8 +7,8 @@ export function AlertBanner() {
   const { pending, acknowledge, soundOn } = useLiveOrders();
   if (pending.length === 0) return null;
   return (
-    <div role="status" className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border-2 border-amber bg-raised p-3">
-      <BellRing aria-hidden className="size-6 animate-pulse text-amber" />
+    <div role="status" data-tone="warn" className="notice enter mb-4 flex-wrap items-center shadow-card">
+      <BellRing aria-hidden className="size-7 animate-pulse text-amber" />
       <p className="min-w-48 flex-1 font-bold">
         {pending.length === 1 ? '1 pedido web sin atender' : `${pending.length} pedidos web sin atender`}
       </p>

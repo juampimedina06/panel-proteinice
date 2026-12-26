@@ -18,21 +18,26 @@ export function AppLayout() {
   const logout = useSignOut();
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-navy px-3 py-2 lg:h-dvh lg:flex-col lg:flex-nowrap lg:overflow-y-auto lg:items-stretch lg:gap-4 lg:border-r lg:border-b-0 lg:p-4">
-        <img src="/images/logo.png" alt="PROTENICE" className="w-28 lg:w-full" />
+    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-panel px-3 py-2 lg:h-dvh lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-3 lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-3">
+        <img src="/images/logo.png" alt="PROTENICE" className="w-28 lg:mx-auto lg:w-44" />
         <NavBar newOrders={newOrders} />
-        <div className="order-last w-full lg:order-none lg:w-auto"><ConnectionIndicator /></div>
-        <div className="ml-auto flex items-center gap-2 lg:mt-auto lg:ml-0 lg:flex-col lg:items-stretch">
-          <p className="hidden truncate text-sm text-muted lg:block">{staff.data?.full_name}</p>
+        <div className="order-last w-full lg:order-none lg:mt-auto lg:w-auto"><ConnectionIndicator /></div>
+        <div className="ml-auto flex items-center gap-1 lg:ml-0 lg:flex-col lg:items-stretch lg:border-t lg:border-line lg:pt-3">
+          <div className="hidden items-center gap-2 px-2 lg:flex">
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-raised font-display font-bold text-ice">
+              {staff.data?.full_name.charAt(0)}
+            </span>
+            <p className="min-w-0 truncate font-semibold">{staff.data?.full_name}</p>
+          </div>
           <SoundControls />
-          <Button variant="ghost" onClick={() => logout.mutate()} pending={logout.isPending} aria-label="Cerrar sesión">
+          <Button variant="ghost" className="lg:justify-start" onClick={() => logout.mutate()} pending={logout.isPending} pendingText={null} aria-label="Cerrar sesión">
             <LogOut aria-hidden className="size-5" />
             <span className="hidden lg:inline">Salir</span>
           </Button>
         </div>
       </header>
-      <main className="min-w-0 p-3 pb-24 lg:p-6">
+      <main className="mx-auto w-full max-w-7xl min-w-0 p-3 pb-28 lg:p-6 lg:pb-10">
         <AlertBanner />
         <ClosedBanner />
         <Outlet />
