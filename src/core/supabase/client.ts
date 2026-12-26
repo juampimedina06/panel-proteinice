@@ -12,6 +12,7 @@ let client: Client | null = null;
 /** Single browser client. Only the publishable key is ever read here. */
 export function getClient(): Client {
   if (!url || !publishableKey) throw new Error('supabase_not_configured');
-  client ??= createClient(url, publishableKey);
+  // The worker keeps the Realtime heartbeat running while the tab is in the background.
+  client ??= createClient(url, publishableKey, { realtime: { worker: true } });
   return client;
 }

@@ -1,0 +1,52 @@
+import { useMemo } from 'react';
+import { Outlet, useSearchParams } from 'react-router';
+import { PAGE_SIZE, parseFilters } from '../../core/orders/filters.ts';
+import { Button } from '../shared/Button.tsx';
+import { Empty, ErrorState, Loading } from '../shared/States.tsx';
+import { useNow } from '../shared/useNow.ts';
+import { HistoryFiltersForm } from './HistoryFiltersForm.tsx';
+import { OrderCard } from './OrderCard.tsx';
+import { useHistory } from './useHistory.ts';
+
+export function HistoryPage() {
+  const [params, setParams] = useSearchParams();
+  const filters = useMemo(() => parseFilters(params), [params]);
+  const history = useHistory(filters);
+  const now = useNow();
+  const pages = Math.max(1, Math.ceil((history.data?.total ?? 0) / PAGE_SIZE));
+
+  const change = (name: string, value: string) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    if (name !== 'pagina') next.delete('pagina');
+    setParams(next, { replace: name !== 'pagina' });
+  };
+
+  return (
+    <>
+      <h1 className="mb-3 text-2xl font-bold">Historial</h1>
+      <HistoryFiltersForm filters={filters} onChange={change} onClear={() => setParams({}, { replace: true })} />
+      {history.isError && <div className="mb-3"><ErrorState error={history.error} onRetry={() => void history.refetch()} /></div>}
+      {history.isPending && !history.isError && <Loading />}
+      {history.data && (
+        <>
+          <p role="status" className="mb-2 text-sm text-muted">{history.data.total} pedidos</p>
+          {history.data.orders.length === 0 ? (
+            <Empty>No hay pedidos con esos filtros.</Empty>
+          ) : (
+            <div className={`grid gap-3 md:grid-cols-2 xl:grid-cols-3 ${history.isPlaceholderData ? 'opacity-60' : ''}`}>
+              {history.data.orders.map((order) => <OrderCard key={order.id} order={order} now={now} basePath="/historial" showStatus />)}
+            </div>
+          )}
+          <nav aria-label="Páginas" className="mt-4 flex items-center justify-center gap-3">
+            <Button disabled={filters.page <= 1} onClick={() => change('pagina', String(Math.min(filters.page - 1, pages)))}>Anterior</Button>
+            <span className="text-muted">Página {filters.page} de {pages}</span>
+            <Button disabled={filters.page >= pages} onClick={() => change('pagina', String(filters.page + 1))}>Siguiente</Button>
+          </nav>
+        </>
+      )}
+      <Outlet />
+    </>
+  );
+}

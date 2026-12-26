@@ -2,6 +2,9 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { LoginPage } from '../auth/LoginPage.tsx';
 import { RequireStaff } from '../auth/RequireStaff.tsx';
 import { AppLayout } from '../layout/AppLayout.tsx';
+import { LiveOrdersProvider } from '../live/LiveOrdersProvider.tsx';
+import { HistoryPage } from '../orders/HistoryPage.tsx';
+import { OrdersPage } from '../orders/OrdersPage.tsx';
 
 export const router = createBrowserRouter([
   { path: '/ingresar', element: <LoginPage /> },
@@ -9,8 +12,15 @@ export const router = createBrowserRouter([
     element: <RequireStaff />,
     children: [
       {
-        element: <AppLayout />,
-        children: [{ path: '/pedidos', element: null }],
+        element: (
+          <LiveOrdersProvider>
+            <AppLayout />
+          </LiveOrdersProvider>
+        ),
+        children: [
+          { path: '/pedidos', element: <OrdersPage /> },
+          { path: '/historial', element: <HistoryPage /> },
+        ],
       },
     ],
   },

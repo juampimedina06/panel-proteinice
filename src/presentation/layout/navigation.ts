@@ -1,4 +1,4 @@
-import { ClipboardList, type LucideIcon } from 'lucide-react';
+import { ClipboardList, History, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   to: string;
@@ -11,4 +11,7 @@ export interface NavItem {
 }
 
 /** Only screens that exist. Add new sections here. */
-export const NAV_ITEMS: readonly NavItem[] = [{ to: '/pedidos', label: 'Pedidos', icon: ClipboardList, badge: true }];
+export const NAV_ITEMS: readonly NavItem[] = [
+  { to: '/pedidos', label: 'Pedidos', icon: ClipboardList, badge: true },
+  { to: '/historial', label: 'Historial', icon: History },
+];
