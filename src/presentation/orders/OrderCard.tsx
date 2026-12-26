@@ -1,4 +1,5 @@
-import { AlarmClock, Bike, Clock, Keyboard, StickyNote, Store } from 'lucide-react';
+import { AlarmClock, Clock, StickyNote } from 'lucide-react';
+import { DoorIcon, ScooterIcon } from '../shared/PixelIcons.tsx';
 import { Link, useLocation } from 'react-router';
 import { pesos } from '../../core/money.ts';
 import { elapsed } from '../../core/orders/dates.ts';
@@ -21,7 +22,7 @@ interface Props {
 export function OrderCard({ order, now, basePath, showStatus = false }: Props) {
   const location = useLocation();
   const mutation = useOrderMutation(order.id);
-  const ModeIcon = order.delivery_mode === 'd' ? Bike : Store;
+  const ModeIcon = order.delivery_mode === 'd' ? ScooterIcon : DoorIcon;
   const late = isWaitingTooLong(order, now);
   const TimeIcon = late ? AlarmClock : Clock;
   // Only an order that has just come in slides in.
@@ -31,27 +32,26 @@ export function OrderCard({ order, now, basePath, showStatus = false }: Props) {
     <article data-status={order.status}
       className={`panel panel-link relative flex flex-col gap-3 border-t-4 border-t-(--tone) p-3 ${fresh ? 'enter' : ''}`}>
       <div className="flex items-start justify-between gap-2">
-        <h3 className="min-w-0">
+        <h3 className="min-w-0 flex-1">
           {/* The stretched link makes the whole card open the detail. */}
           <Link to={{ pathname: `${basePath}/${order.id}`, search: location.search }} className="break-words after:absolute after:inset-0 after:rounded-2xl">
             <span className="font-display block text-4xl leading-none font-bold">#{order.number}</span>
             <span className="sr-only"> · </span>
-            <span className="mt-1.5 block text-lg leading-snug font-bold">{order.customer_name}</span>
+            <span className="mt-2 block text-lg leading-snug font-bold">{order.customer_name}</span>
           </Link>
         </h3>
-        <span data-tone={late ? 'danger' : 'quiet'} className={`chip shrink-0 ${late ? 'bg-danger! text-navy!' : ''}`}>
+        <span data-tone={late ? 'danger' : 'quiet'} className={`chip -ml-32 mt-1 shrink-0 ${late ? 'bg-danger! text-navy!' : ''}`}>
           <TimeIcon aria-hidden className="size-4" />
           {elapsed(order.created_at, now)}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-semibold">
         <span className="flex items-center gap-1.5">
-          <ModeIcon aria-hidden className="size-5 text-ice" />
+          <ModeIcon className="size-6 text-ice" />
           {MODE_LABEL[order.delivery_mode]}
         </span>
         {order.source === 'manual' && (
           <span className="flex items-center gap-1.5 text-muted">
-            <Keyboard aria-hidden className="size-4" />
             manual
           </span>
         )}

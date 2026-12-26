@@ -48,13 +48,13 @@ export function OrdersPage() {
               );
             })}
           </div>
-          <div className="lg:grid lg:grid-cols-3 lg:items-start lg:gap-4">
+          <div className="lg:grid lg:min-h-[calc(100dvh-11rem)] lg:grid-cols-3 lg:gap-4">
             {ACTIVE_STATUSES.map((status) => {
               const orders = active.data.orders.filter((order) => order.status === status);
               const { plural, icon: Icon } = STATUS_CONFIG[status];
               return (
                 <section key={status} aria-label={plural} data-status={status}
-                  className={`${tab === status ? 'flex' : 'hidden'} min-w-0 flex-col gap-4 lg:flex lg:rounded-3xl lg:bg-sunken/70 lg:p-3`}>
+                  className={`${tab === status ? 'cards' : 'hidden'} min-w-0 lg:flex lg:flex-col lg:gap-4 lg:rounded-3xl lg:bg-sunken/70 lg:p-3`}>
                   <h2 className="hidden items-center gap-2 border-b-2 border-(--tone) px-1 pb-2 text-lg font-bold lg:flex">
                     <Icon aria-hidden className="size-5 text-(--tone)" />
                     {plural}

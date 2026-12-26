@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 
 interface Props {
   title: ReactNode;
-  variant: 'drawer' | 'modal';
+  variant: 'drawer' | 'full' | 'modal';
   onClose: () => void;
   children: ReactNode;
   /** Stays in view under the scrolled content. */
@@ -36,14 +36,14 @@ export function Dialog({ title, variant, onClose, children, footer }: Props) {
         event.stopPropagation();
         onClose();
       }}>
-      <div className={`flex flex-col ${variant === 'drawer' ? 'h-full' : 'max-h-full'}`}>
+      <div className={`flex flex-col ${variant === 'modal' ? 'max-h-full' : 'h-full'}`}>
         <header className="flex items-center justify-between gap-3 border-b border-line bg-overlay px-4 py-3">
           <h2 id={titleId} className="font-display text-xl font-bold">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Cerrar" className="grid size-11 place-items-center rounded-lg hover:bg-raised">
             <X aria-hidden />
           </button>
         </header>
-        <div data-scroll className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+        <div data-scroll className="@container min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
         {footer && (
           <footer className="border-t border-line bg-overlay p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-overlay">{footer}</footer>
         )}

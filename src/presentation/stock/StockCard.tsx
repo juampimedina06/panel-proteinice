@@ -62,11 +62,11 @@ export function StockCard({ stock, name, stocks, onCheck }: Props) {
         <>
           <form noValidate onSubmit={addBatch} className="flex items-start gap-2">
             <div className="flex-1">
-              <Field label={`Producción de ${name}`} error={invalid}>
+              <Field label={<>Producción<span className="sr-only"> de {name}</span></>} error={invalid}>
                 {(aria) => <input {...aria} inputMode="numeric" className="input" value={batch} onChange={(event) => setBatch(event.target.value)} />}
               </Field>
             </div>
-            <Button type="submit" variant="primary" className="mt-6" pending={busy === 'sending'}>Sumar</Button>
+            <Button type="submit" variant={low ? 'primary' : 'secondary'} className="mt-6" pending={busy === 'sending'}>Sumar</Button>
           </form>
           <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-3">
             <Button disabled={Boolean(busy)} onClick={() => setDialog('correct')} aria-label={`Corregir ${name}`}>Corregir</Button>

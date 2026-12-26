@@ -12,7 +12,7 @@ export function PotTable({ data, names }: { data: Production; names: ReadonlyMap
 
   return (
     <div className="panel p-2 sm:p-4">
-      <table className="w-full border-collapse text-left">
+      <table className="w-full border-collapse text-left [overflow-wrap:normal]">
         <caption className="sr-only">Potes a preparar por sabor y tamaño</caption>
         <thead>
           <tr className="border-b border-line-strong text-sm text-muted">
@@ -28,7 +28,7 @@ export function PotTable({ data, names }: { data: Production; names: ReadonlyMap
               <tr key={key} className="border-b border-line last:border-0">
                 <th scope="row" className="py-2 pr-2">
                   <span className="flex items-center gap-2 sm:gap-3">
-                    <PotImage src={potImage(flavorId, sizeId)} size={48} />
+                    <PotImage src={potImage(flavorId, sizeId)} size={40} />
                     <span className="min-w-0">{name}</span>
                   </span>
                 </th>

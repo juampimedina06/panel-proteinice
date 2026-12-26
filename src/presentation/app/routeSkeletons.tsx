@@ -13,7 +13,7 @@ function screen(title: string, content: ReactNode) {
   );
 }
 
-const controls = <Bone className="mb-5 h-13 w-full max-w-2xl" />;
+const controls = <Bone className="mb-5 h-13 w-full" />;
 
 export const ROUTE_SKELETONS = {
   '/pedidos': screen('Pedidos', <shapes.BoardBones />),
@@ -50,7 +50,7 @@ export function ShellSkeleton({ pathname }: { pathname: string }) {
         <div aria-hidden className="ml-auto lg:hidden"><Bone className="h-11 w-24" /></div>
         <div aria-hidden className="w-full lg:hidden"><Bone className="h-5 w-24" /></div>
       </header>
-      <main className="mx-auto w-full max-w-7xl min-w-0 p-3 pb-28 lg:p-6 lg:pb-10">{forPath(pathname, 'Verificando tu acceso…')}</main>
+      <main className="w-full min-w-0 p-3 pb-28 lg:p-6 lg:pb-6">{forPath(pathname, 'Verificando tu acceso…')}</main>
       <div aria-hidden className="fixed inset-x-0 bottom-0 flex gap-1 border-t border-line bg-panel p-1 lg:hidden">
         {times(4, (index) => <Bone key={index} className="h-14 flex-1" />)}
       </div>

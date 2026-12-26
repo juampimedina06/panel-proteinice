@@ -31,7 +31,7 @@ export default function StockPage() {
                   return (
                     <Section title="Potes">
                       {low > 0 && <p role="status" data-tone="warn" className="notice mb-3 font-bold text-amber">{low} con stock bajo.</p>}
-                      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-4">
+                      <div className="cards [--card-min:15rem]">
                         {[...names].map(([key, name]) => {
                           const row = byKey.get(key);
                           return row && <StockCard key={key} stock={row} name={name} stocks={stocks} onCheck={check} />;

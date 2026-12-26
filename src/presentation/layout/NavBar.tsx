@@ -11,10 +11,10 @@ const entry = (selected: boolean) =>
 
 /** "Nuevo" stands out in both bars: loading an order by hand is the most frequent action. */
 function ItemIcon({ icon: Icon, create }: { icon: NavItem['icon']; create: boolean }) {
-  if (!create) return <Icon aria-hidden className="size-5 shrink-0" />;
+  if (!create) return <Icon />;
   return (
     <span aria-hidden className="grid size-11 place-items-center rounded-full bg-ice text-navy shadow-card max-lg:-mt-5 max-lg:border-4 max-lg:border-panel lg:size-7">
-      <Icon className="size-6 lg:size-5" />
+      <Icon className="size-6 lg:size-4" />
     </span>
   );
 }
@@ -56,7 +56,7 @@ export function NavBar({ newOrders }: { newOrders: number }) {
               <li key={to}>
                 <Link to={to} onClick={() => setOpen(false)} aria-current={current === to ? 'page' : undefined}
                   className={`btn btn-secondary min-h-20 w-full flex-col ${current === to ? 'border-ice!' : ''}`}>
-                  <Icon aria-hidden className="size-6 text-ice" />
+                  <Icon className="size-6 text-ice" />
                   {label}
                 </Link>
               </li>

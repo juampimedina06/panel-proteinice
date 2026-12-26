@@ -37,7 +37,7 @@ export function AppLayout() {
           </Button>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl min-w-0 p-3 pb-28 lg:p-6 lg:pb-10">
+      <main className="w-full min-w-0 p-3 pb-28 lg:p-6 lg:pb-6">
         <AlertBanner />
         <ClosedBanner />
         <Outlet />

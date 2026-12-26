@@ -20,7 +20,7 @@ export function StaffSection() {
       <p className="mb-2 text-sm text-muted">
         Conviene una cuenta por persona: se ve quién hizo cada cambio y se le puede sacar el acceso a una sin cambiar la contraseña de todos.
       </p>
-      <div className="grid items-start gap-3 lg:grid-cols-2">
+      <div className="cards items-start">
         <QueryGate query={members} label="Cargando vendedores…" skeleton={<RowListBones count={3} />}>
           {(list) => {
             const member = list.find((row) => row.user_id === editing);

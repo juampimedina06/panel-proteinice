@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { TEXT_MAX, type StoreSettings } from '../../core/settings/settings.ts';
-import { DoorClosed, DoorOpen } from 'lucide-react';
+import { DoorIcon } from '../shared/PixelIcons.tsx';
 import { Button } from '../shared/Button.tsx';
 import { Dialog } from '../shared/Dialog.tsx';
 import { Field } from '../shared/Field.tsx';
@@ -19,7 +19,7 @@ function OpenSwitch({ open, canEdit }: { open: boolean; canEdit: boolean }) {
     <div className={`panel flex flex-col gap-3 border-2! ${open ? 'border-ok!' : 'border-amber!'}`}>
       <div className="flex items-center gap-3">
         <span aria-hidden className={`grid size-14 shrink-0 place-items-center rounded-2xl text-navy ${open ? 'bg-ok' : 'bg-amber'}`}>
-          {open ? <DoorOpen className="size-8" /> : <DoorClosed className="size-8" />}
+          <DoorIcon className="size-9" />
         </span>
         <p role="status" className={`font-display text-2xl leading-tight font-bold ${open ? 'text-ok' : 'text-amber'}`}>
           {open ? 'La tienda web está ABIERTA' : 'La tienda web está CERRADA'}
@@ -81,7 +81,7 @@ function TextsForm({ settings, canEdit }: { settings: StoreSettings; canEdit: bo
 export function StoreSection({ settings, canEdit }: { settings: StoreSettings; canEdit: boolean }) {
   return (
     <Section title="Pedidos web">
-      <div className="grid items-start gap-3 lg:grid-cols-2">
+      <div className="cards">
         <OpenSwitch open={settings.orders_open} canEdit={canEdit} />
         <TextsForm settings={settings} canEdit={canEdit} />
       </div>

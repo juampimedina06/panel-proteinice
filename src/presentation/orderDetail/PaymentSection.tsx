@@ -1,11 +1,12 @@
-import { Banknote, CircleCheck, CircleEllipsis, Clock, Landmark } from 'lucide-react';
+import { CircleCheck, CircleEllipsis, Clock } from 'lucide-react';
+import { BankIcon, CashIcon } from '../shared/PixelIcons.tsx';
 import { PAYMENT_METHODS, type Order } from '../../core/orders/order.ts';
 import { METHOD_LABEL, PAYMENT_LABEL } from '../orders/statusConfig.ts';
 import { useOrderMutation } from '../orders/useOrderMutation.ts';
 import { Button } from '../shared/Button.tsx';
 import { MutationError } from './MutationError.tsx';
 
-const METHOD_ICON = { cash: Banknote, transfer: Landmark, other: CircleEllipsis } as const;
+const METHOD_ICON = { cash: CashIcon, transfer: BankIcon, other: CircleEllipsis } as const;
 
 export function PaymentSection({ order }: { order: Order }) {
   const mutation = useOrderMutation(order.id);

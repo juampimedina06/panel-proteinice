@@ -16,7 +16,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 
 export function Empty({ children }: { children: string }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line p-6 text-center">
+    <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line p-6 text-center">
       <img src="/images/art/buddy-cookies.webp" alt="" width={72} height={72} loading="lazy" decoding="async" className="size-18 object-contain" />
       <p className="text-muted">{children}</p>
     </div>

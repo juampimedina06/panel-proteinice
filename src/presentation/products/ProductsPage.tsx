@@ -19,17 +19,17 @@ export default function ProductsPage() {
         {({ flavors, sizes, combos }) => (
           <>
             <Section title="Sabores">
-              <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="cards items-start">
                 {flavors.map((flavor) => <FlavorCard key={flavor.id} flavor={flavor} canEdit={canEdit} />)}
               </div>
             </Section>
             <Section title="Precios por tamaño">
-              <div className="grid items-start gap-4 md:grid-cols-2">
+              <div className="cards">
                 {sizes.map((size) => <SizeCard key={size.id} size={size} canEdit={canEdit} />)}
               </div>
             </Section>
             <Section title="Combos">
-              <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <div className="cards items-start">
                 {combos.map((combo) => <ComboCard key={combo.id} combo={combo} canEdit={canEdit} />)}
               </div>
             </Section>

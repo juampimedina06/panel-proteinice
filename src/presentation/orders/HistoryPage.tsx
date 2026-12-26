@@ -42,7 +42,7 @@ export function HistoryPage() {
           {history.data.orders.length === 0 && history.data.broken.length === 0 ? (
             <Empty>{history.data.total > 0 ? 'Esta página no tiene pedidos.' : 'No hay pedidos con esos filtros.'}</Empty>
           ) : (
-            <div className={`grid gap-4 md:grid-cols-2 xl:grid-cols-3 ${history.isPlaceholderData ? 'opacity-60' : ''}`}>
+            <div className={`cards ${history.isPlaceholderData ? 'opacity-60' : ''}`}>
               {history.data.orders.map((order) => <OrderCard key={order.id} order={order} now={now} basePath="/historial" showStatus />)}
             </div>
           )}

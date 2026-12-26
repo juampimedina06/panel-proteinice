@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
-import { Bike, Store } from 'lucide-react';
 import { Link } from 'react-router';
 import { estimate, type Cart } from '../../core/catalog/cart.ts';
 import type { Catalog } from '../../core/catalog/catalog.ts';
@@ -10,6 +9,7 @@ import { pesos } from '../../core/money.ts';
 import { DELIVERY_MODES } from '../../core/orders/order.ts';
 import { MODE_LABEL } from '../orders/statusConfig.ts';
 import { Button, buttonClass } from '../shared/Button.tsx';
+import { DoorIcon, ScooterIcon } from '../shared/PixelIcons.tsx';
 import { Dialog } from '../shared/Dialog.tsx';
 import { Field } from '../shared/Field.tsx';
 import { PageHeader } from '../shared/PageHeader.tsx';
@@ -83,15 +83,14 @@ function ManualOrderForm({ catalog }: { catalog: Catalog }) {
   const submit = form.handleSubmit((sent) => void create.submit(sent).catch(() => {}));
   const { saved } = create;
   const started = JSON.stringify(values) !== JSON.stringify(EMPTY_ORDER);
-  const units = preview.lines.reduce((sum, line) => sum + line.quantity, 0);
 
   return (
     <form noValidate onSubmit={submit} onChange={() => {
       create.dismissSaved();
       create.dismissError();
-    }} className="grid gap-4 xl:grid-cols-2">
+    }} className="flex flex-col gap-4">
       {saved && (
-        <div role="status" data-tone={saved.changesMayBeMissing ? 'warn' : 'ok'} className="notice enter flex-col xl:col-span-2">
+        <div role="status" data-tone={saved.changesMayBeMissing ? 'warn' : 'ok'} className="notice enter flex-col">
           <p className={`text-lg font-bold ${saved.changesMayBeMissing ? 'text-amber' : 'text-ok'}`}>
             Pedido #{saved.number} guardado. Total: {pesos(saved.total)}
             {saved.shipping_cost === null && ' más envío a coordinar'}
@@ -106,13 +105,14 @@ function ManualOrderForm({ catalog }: { catalog: Catalog }) {
         </div>
       )}
 
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start 2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
       <section className="panel flex flex-col gap-3">
         <StepTitle step={1}>Productos</StepTitle>
         <ProductPicker catalog={catalog} cart={items} mode={mode} onChange={changeItems} />
         {errors.items?.message && <p role="alert" className="text-danger">{String(errors.items.message)}</p>}
       </section>
 
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 flex-col gap-4 2xl:contents">
         <section className="panel flex flex-col gap-3">
           <StepTitle step={2}>Cliente y entrega</StepTitle>
           <fieldset className="grid grid-cols-2 gap-2">
@@ -122,7 +122,7 @@ function ManualOrderForm({ catalog }: { catalog: Catalog }) {
                 mode === option ? 'border-ice bg-raised shadow-card' : 'border-line bg-sunken text-muted'
               }`}>
                 <input type="radio" value={option} className="size-5" {...form.register('mode')} />
-                {option === 'd' ? <Bike aria-hidden className="size-5" /> : <Store aria-hidden className="size-5" />}
+                {option === 'd' ? <ScooterIcon /> : <DoorIcon />}
                 {MODE_LABEL[option]}
               </label>
             ))}
@@ -146,7 +146,7 @@ function ManualOrderForm({ catalog }: { catalog: Catalog }) {
           </Field>
         </section>
 
-        <section className="panel flex flex-col gap-3" aria-label="Resumen">
+        <section className="panel flex flex-col gap-3 2xl:sticky 2xl:top-4" aria-label="Resumen">
           <StepTitle step={3}>Revisar y guardar</StepTitle>
           {preview.lines.length === 0 && <p className="text-muted">Todavía no agregaste productos.</p>}
           {preview.lines.map((line) => (
@@ -182,13 +182,14 @@ function ManualOrderForm({ catalog }: { catalog: Catalog }) {
           )}
         </section>
       </div>
+      </div>
 
       {/* Stays in reach while the products are being picked. */}
-      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 rounded-2xl border border-line-strong bg-overlay p-3 shadow-overlay lg:bottom-3 xl:col-span-2">
+      <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-10 flex flex-col gap-2 rounded-2xl border border-line-strong bg-overlay p-3 shadow-overlay lg:bottom-3">
         {errors.root?.message && <p role="alert" className="font-bold text-danger">{errors.root.message}</p>}
         <div className="flex items-center gap-3">
           <p className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-muted">Total estimado{units > 0 && ` · ${units} ${units === 1 ? 'producto' : 'productos'}`}</span>
+            <span className="block text-sm font-semibold text-muted">Total estimado</span>
             <span aria-live="polite" className="font-display text-3xl font-bold">{pesos(preview.total)}</span>
           </p>
           <Button type="submit" variant="primary" className="min-h-14 text-lg" pending={create.pending}>Guardar pedido</Button>

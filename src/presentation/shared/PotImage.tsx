@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IceCreamCone } from 'lucide-react';
+import { ConeIcon } from './PixelIcons.tsx';
 
 interface Props {
   src: string | null;
@@ -13,7 +13,7 @@ export function PotImage({ src, size = 44 }: Props) {
   if (!src || failed === src) {
     return (
       <span aria-hidden className="grid shrink-0 place-items-center rounded-xl bg-raised text-muted" style={{ width: size, height: size }}>
-        <IceCreamCone style={{ width: size / 2, height: size / 2 }} />
+        <ConeIcon className="size-1/2" />
       </span>
     );
   }

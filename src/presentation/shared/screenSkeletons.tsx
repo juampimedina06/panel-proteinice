@@ -4,7 +4,7 @@
  */
 import { Bone, times } from './Skeleton.tsx';
 
-const GRID = 'grid gap-4 md:grid-cols-2 xl:grid-cols-3';
+const GRID = 'cards';
 
 /** A thumbnail with two lines of text. */
 function RowBones({ thumb = 44 }: { thumb?: number }) {
@@ -57,9 +57,9 @@ export function BoardBones() {
   return (
     <>
       <div className="segmented mb-4 flex-nowrap! lg:hidden">{times(3, (index) => <Bone key={index} className="h-16 flex-1" />)}</div>
-      <div className="lg:grid lg:grid-cols-3 lg:items-start lg:gap-4">
+      <div className="lg:grid lg:min-h-[calc(100dvh-11rem)] lg:grid-cols-3 lg:gap-4">
         {times(3, (column) => (
-          <div key={column} className={`${column ? 'hidden' : 'flex'} min-w-0 flex-col gap-4 lg:flex lg:rounded-3xl lg:bg-sunken/70 lg:p-3`}>
+          <div key={column} className={`${column ? 'hidden' : 'cards'} min-w-0 lg:flex lg:flex-col lg:gap-4 lg:rounded-3xl lg:bg-sunken/70 lg:p-3`}>
             <Bone className="hidden h-9 w-full lg:block" />
             <OrderCardBones />
             {column === 0 && <OrderCardBones items={1} />}
@@ -86,14 +86,20 @@ export function DetailBones() {
           </div>
         ))}
       </div>
-      <div className="panel flex flex-col gap-3">
-        <Bone className="h-7 w-2/3" />
-        {times(3, (index) => <Bone key={index} className="h-14 w-full" />)}
-      </div>
-      <div className="panel flex flex-col gap-3">
-        <Bone className="h-6 w-32" />
-        {times(2, (index) => <RowBones key={index} />)}
-        <Bone className="h-24 w-full" />
+      <div className="grid items-start gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
+        <div className="panel flex flex-col gap-3">
+          <Bone className="h-7 w-2/3" />
+          {times(3, (index) => <Bone key={index} className="h-14 w-full" />)}
+        </div>
+        <div className="panel flex flex-col gap-3">
+          <Bone className="h-6 w-32" />
+          {times(2, (index) => <RowBones key={index} />)}
+          <Bone className="h-24 w-full" />
+        </div>
+        <div className="panel flex flex-col gap-3 @3xl:col-span-2 @6xl:col-span-1">
+          <Bone className="h-24 w-full" />
+          <Bone className="h-11 w-full" />
+        </div>
       </div>
     </div>
   );
@@ -117,10 +123,10 @@ export function DeliveryBones({ count = 1 }: { count?: number }) {
 
 export function ManualBones() {
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start 2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
       <div className="panel flex flex-col gap-3">
         <Bone className="h-8 w-40" />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
           {times(8, (index) => (
             <div key={index} className="sunken flex flex-col items-center gap-2 p-2">
               <Bone className="size-18" />
@@ -171,7 +177,7 @@ export function StockGridBones() {
   return (
     <>
       <Bone className="mb-3 h-7 w-20" />
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-4">
+      <div className="cards [--card-min:15rem]">
         {times(6, (index) => (
           <div key={index} className="panel flex flex-col gap-3">
             <RowBones thumb={64} />
@@ -202,7 +208,7 @@ export function CustomersBones() {
   return (
     <>
       <Bone className="mb-3 h-6 w-28" />
-      <RowListBones count={6} className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" />
+      <RowListBones count={6} className="cards gap-3!" />
     </>
   );
 }
@@ -269,7 +275,7 @@ export function SettingsStoreBones() {
   return (
     <>
       <Bone className="mb-3 h-7 w-36" />
-      <div className="mb-8 grid items-start gap-3 lg:grid-cols-2">
+      <div className="cards mb-8">
         <Bone className="h-52 w-full" />
         <LineBones lines={5} />
       </div>
@@ -278,5 +284,5 @@ export function SettingsStoreBones() {
 }
 
 export function CandidateBones() {
-  return <CardGridBones count={4} lines={2} className="grid gap-3 md:grid-cols-2 xl:grid-cols-4" />;
+  return <CardGridBones count={4} lines={2} className="cards [--card-min:16rem]" />;
 }

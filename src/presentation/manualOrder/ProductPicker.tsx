@@ -67,7 +67,7 @@ function ComboRow({ catalog, combo, cart, onChange }: Omit<Props, 'mode'> & { co
 export function ProductPicker({ catalog, cart, mode, onChange }: Props) {
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-2 2xl:grid-cols-3">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-3">
         {catalog.flavors.flatMap((flavor) =>
           catalog.sizes.map((size) => {
             const key = flavorKey(flavor.id, size.id);

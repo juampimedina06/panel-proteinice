@@ -38,7 +38,7 @@ export default function CustomersPage() {
             {rows.length === 0 ? (
               <Empty>{total > 0 ? 'Esta página no tiene clientes.' : 'No encontramos clientes.'}</Empty>
             ) : (
-              <ul className={`grid gap-3 md:grid-cols-2 xl:grid-cols-3 ${customers.isPlaceholderData ? 'opacity-60' : ''}`}>
+              <ul className={`cards gap-3! ${customers.isPlaceholderData ? 'opacity-60' : ''}`}>
                 {rows.map((customer) => (
                   <li key={customer.id} className="panel panel-link relative flex items-center gap-3 p-3">
                     <span aria-hidden className="font-display grid size-12 shrink-0 place-items-center rounded-full bg-raised text-xl font-bold text-ice">

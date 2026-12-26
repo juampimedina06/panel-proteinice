@@ -15,12 +15,18 @@ export default function SettingsPage() {
     <>
       <PageHeader title="Configuración"
         help={canEdit ? 'La tienda web, este dispositivo, la votación y el equipo.' : 'Solo los dueños pueden cambiar la tienda: acá la podés consultar.'} />
-      <QueryGate query={settings} label="Cargando configuración…" skeleton={<SettingsStoreBones />}>
+      <div className="grid items-start gap-x-6 xl:grid-cols-2">
+        <div className="min-w-0">
+          <QueryGate query={settings} label="Cargando configuración…" skeleton={<SettingsStoreBones />}>
         {(data) => <StoreSection settings={data} canEdit={canEdit} />}
       </QueryGate>
-      <DeviceSection />
-      <VoteSection canEdit={canEdit} />
-      {canEdit && <StaffSection />}
+          <DeviceSection />
+        </div>
+        <div className="min-w-0">
+          <VoteSection canEdit={canEdit} />
+          {canEdit && <StaffSection />}
+        </div>
+      </div>
     </>
   );
 }

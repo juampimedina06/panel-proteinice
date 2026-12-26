@@ -54,7 +54,7 @@ export default function SummaryPage() {
               <li>La comparación usa la misma cantidad de días justo antes. Si el período incluye hoy, el día todavía no terminó.</li>
             </ul>
           </details>
-          <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <BreakdownSection query={breakdown} />
             <QueryGate query={votes} label="Cargando votos…" skeleton={<RankBones />}>
               {(rows) => (

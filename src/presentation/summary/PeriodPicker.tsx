@@ -12,7 +12,7 @@ interface Props {
 export function PeriodPicker({ period, range, from, to, onChange }: Props) {
   return (
     <div className="mb-5 flex flex-col gap-3">
-      <div role="group" aria-label="Período" className="segmented max-w-3xl">
+      <div role="group" aria-label="Período" className="segmented">
         {PERIODS.map((key) => (
           <button key={key} type="button" aria-pressed={period === key} onClick={() => onChange('periodo', key)}
             className="segment">

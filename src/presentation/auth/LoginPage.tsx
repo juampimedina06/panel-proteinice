@@ -30,16 +30,16 @@ export function LoginPage() {
 
   const { errors } = form.formState;
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-6">
-      <div className="flex flex-col items-center gap-3">
-        <img src="/images/logo.png" alt="PROTENICE" className="w-52 max-w-full" />
+    <main className="grid min-h-dvh content-center gap-6 p-6 lg:grid-cols-2 lg:content-stretch lg:gap-0 lg:p-0">
+      <div className="flex flex-col items-center justify-center gap-3 lg:gap-8 lg:bg-sunken lg:p-8">
+        <img src="/images/logo.png" alt="PROTENICE" className="w-52 max-w-full lg:w-96" />
         <div className="flex items-end justify-center">
           {['choco', 'cookies', 'menta'].map((id) => (
-            <img key={id} src={`/images/art/buddy-${id}.webp`} alt="" width={88} height={88} decoding="async" className="size-22 object-contain" />
+            <img key={id} src={`/images/art/buddy-${id}.webp`} alt="" width={88} height={88} decoding="async" className="size-22 object-contain lg:size-44" />
           ))}
         </div>
       </div>
-      <form noValidate onSubmit={form.handleSubmit((values) => login.mutate(values))} className="panel flex flex-col gap-4">
+      <form noValidate onSubmit={form.handleSubmit((values) => login.mutate(values))} className="panel flex w-full flex-col gap-4 justify-self-center sm:max-w-md lg:self-center">
         <h1 className="font-display text-2xl font-bold">Ingresar al panel de pedidos</h1>
         <Field label="Email" error={errors.email?.message}>
           {(aria) => <input {...aria} {...form.register('email')} type="email" autoComplete="username" className="input" />}

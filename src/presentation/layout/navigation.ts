@@ -1,4 +1,4 @@
-import { CalendarCheck, ChartColumn, ChefHat, ClipboardList, History, IceCreamCone, Package, PlusCircle, Settings, Users, type LucideIcon } from 'lucide-react';
+import * as icons from '../shared/PixelIcons.tsx';
 
 export const NAV_GROUPS = ['Pedidos', 'Tienda', 'Clientes', 'Gestión'] as const;
 
@@ -6,7 +6,7 @@ export interface NavItem {
   group: (typeof NAV_GROUPS)[number];
   to: string;
   label: string;
-  icon: LucideIcon;
+  icon: icons.Icon;
   /** Shows the live count of new orders. */
   badge?: boolean;
   /** Stays in the phone bottom bar; the rest go behind "Más". */
@@ -21,14 +21,14 @@ export function activeItem(pathname: string): string | undefined {
 
 /** Only screens that exist. Add new sections here. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { group: 'Pedidos', to: '/pedidos', label: 'Pedidos', icon: ClipboardList, badge: true, primary: true },
-  { group: 'Pedidos', to: '/pedidos/nuevo', label: 'Nuevo', icon: PlusCircle, primary: true },
-  { group: 'Pedidos', to: '/historial', label: 'Historial', icon: History, primary: true },
-  { group: 'Tienda', to: '/productos', label: 'Productos', icon: IceCreamCone },
-  { group: 'Tienda', to: '/stock', label: 'Stock', icon: Package },
-  { group: 'Tienda', to: '/produccion', label: 'Producción', icon: ChefHat },
-  { group: 'Clientes', to: '/clientes', label: 'Clientes', icon: Users },
-  { group: 'Clientes', to: '/club', label: 'Club', icon: CalendarCheck },
-  { group: 'Gestión', to: '/resumen', label: 'Resumen', icon: ChartColumn },
-  { group: 'Gestión', to: '/configuracion', label: 'Configuración', icon: Settings },
+  { group: 'Pedidos', to: '/pedidos', label: 'Pedidos', icon: icons.TicketIcon, badge: true, primary: true },
+  { group: 'Pedidos', to: '/pedidos/nuevo', label: 'Nuevo', icon: icons.PlusIcon, primary: true },
+  { group: 'Pedidos', to: '/historial', label: 'Historial', icon: icons.ClockIcon, primary: true },
+  { group: 'Tienda', to: '/productos', label: 'Productos', icon: icons.ConeIcon },
+  { group: 'Tienda', to: '/stock', label: 'Stock', icon: icons.PotIcon },
+  { group: 'Tienda', to: '/produccion', label: 'Producción', icon: icons.WhiskIcon },
+  { group: 'Clientes', to: '/clientes', label: 'Clientes', icon: icons.PeopleIcon },
+  { group: 'Clientes', to: '/club', label: 'Club', icon: icons.CalendarIcon },
+  { group: 'Gestión', to: '/resumen', label: 'Resumen', icon: icons.ChartIcon },
+  { group: 'Gestión', to: '/configuracion', label: 'Configuración', icon: icons.GearIcon },
 ];

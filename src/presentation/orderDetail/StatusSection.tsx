@@ -41,7 +41,7 @@ export function StatusProgress({ order, mutation }: Props) {
               {index > 0 && (
                 <span aria-hidden className={`absolute top-5 right-1/2 h-1 w-full -translate-y-1/2 ${index <= reached ? 'bg-ok' : 'bg-line'}`} />
               )}
-              <span aria-hidden className={`relative grid size-10 place-items-center rounded-full border-2 ${
+              <span aria-hidden className={`relative z-10 grid size-10 place-items-center rounded-full border-2 ${
                 current ? 'border-(--tone) bg-(--tone) text-navy shadow-card' : done ? 'border-ok bg-panel text-ok' : 'border-line bg-sunken text-muted'
               }`}>
                 {done ? <Check className="size-5" /> : <Icon className="size-5" />}

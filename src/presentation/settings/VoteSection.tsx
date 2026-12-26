@@ -61,7 +61,7 @@ export function VoteSection({ canEdit }: { canEdit: boolean }) {
       <p className="mb-2 text-sm text-muted">La web muestra los candidatos que se pueden votar. Los votos se ven en Resumen.</p>
       <QueryGate query={candidates} label="Cargando candidatos…" skeleton={<CandidateBones />}>
         {(rows) => (
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+          <div className="cards [--card-min:16rem]">
             {rows.map((candidate) => <CandidateCard key={candidate.id} candidate={candidate} canEdit={canEdit} />)}
           </div>
         )}

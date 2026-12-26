@@ -39,7 +39,7 @@ function Pending({ view, today, empty }: { view: Exclude<ClubView, 'entregadas'>
             {(delivered) => (
               <>
                 {groups.atrasadas.length > 0 && (
-                  <p role="status" data-tone="warn" className="notice mb-3 font-bold text-amber">Además hay {groups.atrasadas.length} atrasadas.</p>
+                  <p role="status" data-tone="warn" className="notice mb-3 font-bold text-amber">Además hay {groups.atrasadas.length} {groups.atrasadas.length === 1 ? 'atrasada' : 'atrasadas'}.</p>
                 )}
                 <DeliveryList today={today} empty={empty}
                   deliveries={[...groups.semana, ...delivered].sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date))} />
@@ -61,7 +61,7 @@ export default function ClubPage() {
   return (
     <>
       <PageHeader title="Club" help="Protenice Club: 4 entregas semanales por suscripción." />
-      <div role="group" aria-label="Vista" className="segmented mb-4 max-w-2xl">
+      <div role="group" aria-label="Vista" className="segmented mb-4">
         {CLUB_VIEWS.map((option) => (
           <button key={option.id} type="button" aria-pressed={view === option.id} onClick={() => change('ver', option.id)} className="segment">
             {option.label}

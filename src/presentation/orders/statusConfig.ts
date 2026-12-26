@@ -1,4 +1,5 @@
-import { Ban, CheckCheck, ChefHat, PackageCheck, Sparkles, type LucideIcon } from 'lucide-react';
+import { Ban, CheckCheck, type LucideIcon } from 'lucide-react';
+import { BagIcon, BellIcon, WhiskIcon, type Icon } from '../shared/PixelIcons.tsx';
 import type { DeliveryMode, Order, OrderStatus, PaymentMethod, PaymentStatus } from '../../core/orders/order.ts';
 import type { AdvanceStatus } from '../../core/orders/status.ts';
 
@@ -6,7 +7,7 @@ interface StatusConfig {
   label: string;
   /** Column and tab title. */
   plural: string;
-  icon: LucideIcon;
+  icon: Icon | LucideIcon;
 }
 
 /** Minutes a new order can wait before its age is shown as urgent. */
@@ -16,9 +17,9 @@ export const isWaitingTooLong = (order: Pick<Order, 'status' | 'created_at'>, no
   order.status === 'new' && now - Date.parse(order.created_at) >= WAIT_LIMIT_MIN * 60_000;
 
 export const STATUS_CONFIG: Record<OrderStatus, StatusConfig> = {
-  new: { label: 'Nuevo', plural: 'Nuevos', icon: Sparkles },
-  preparing: { label: 'Preparando', plural: 'Preparando', icon: ChefHat },
-  ready: { label: 'Listo', plural: 'Listos', icon: PackageCheck },
+  new: { label: 'Nuevo', plural: 'Nuevos', icon: BellIcon },
+  preparing: { label: 'Preparando', plural: 'Preparando', icon: WhiskIcon },
+  ready: { label: 'Listo', plural: 'Listos', icon: BagIcon },
   delivered: { label: 'Entregado', plural: 'Entregados', icon: CheckCheck },
   cancelled: { label: 'Cancelado', plural: 'Cancelados', icon: Ban },
 };

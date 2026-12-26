@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { Bike, Printer, Store } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Printer } from 'lucide-react';
+import { DoorIcon, ScooterIcon } from '../shared/PixelIcons.tsx';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { elapsed, formatDateTime } from '../../core/orders/dates.ts';
 import { AlertBanner } from '../layout/AlertBanner.tsx';
@@ -34,6 +35,8 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
   const { pending, acknowledge } = useLiveOrders();
   const now = useNow();
   const order = query.data;
+  // Opened by its own address there is no list to come from, so it takes the whole screen.
+  const [direct] = useState(() => location.key === 'default');
   const error = loadError(query);
   // One mutation for every status change, so they cannot overlap.
   const mutation = useOrderMutation(orderId);
@@ -47,7 +50,7 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
     void navigate({ pathname: location.pathname.slice(0, location.pathname.lastIndexOf('/')), search: location.search });
 
   return (
-    <Dialog variant="drawer" title={order ? `Pedido #${order.number}` : 'Pedido'} onClose={close}
+    <Dialog variant={direct ? 'full' : 'drawer'} title={order ? `Pedido #${order.number}` : 'Pedido'} onClose={close}
       footer={order && (TRANSITIONS[order.status].next || mutation.error) ? (
         <div className="flex flex-col gap-2">
           <NextStatusButton order={order} mutation={mutation} className="btn-lg" />
@@ -63,7 +66,7 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={order.status} />
             <span data-tone="info" className="chip">
-              {order.delivery_mode === 'd' ? <Bike aria-hidden className="size-4" /> : <Store aria-hidden className="size-4" />}
+              {order.delivery_mode === 'd' ? <ScooterIcon className="size-4" /> : <DoorIcon className="size-4" />}
               {MODE_LABEL[order.delivery_mode]}
             </span>
             <span className="text-sm text-muted">
@@ -71,10 +74,16 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
             </span>
           </div>
           <StatusProgress order={order} mutation={mutation} />
+          <div className="grid items-start gap-4 @3xl:grid-cols-2 @6xl:grid-cols-3">
+          <div className="flex min-w-0 flex-col gap-4">
           <CustomerSection order={order} />
           <ClubSection orderId={order.id} expected={order.order_items.some((item) => item.cart_key.startsWith('c|club|'))} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-4">
           <AmountsSection order={order} />
           <PaymentSection order={order} />
+          </div>
+          <div className="flex min-w-0 flex-col gap-4 @3xl:col-span-2 @6xl:col-span-1">
           <NoteSection order={order} />
           <Timeline events={order.order_events} />
           <Button onClick={() => window.print()}>
@@ -82,6 +91,8 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
             Imprimir ticket
           </Button>
           <CancelOrder order={order} mutation={mutation} />
+          </div>
+          </div>
           <Ticket order={order} />
         </div>
       )}

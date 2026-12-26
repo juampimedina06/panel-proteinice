@@ -16,7 +16,7 @@ export function ProductionDetail({ data, today }: { data: Production; today: str
     <>
       <Section title={`Pedidos (${orders.length})`}>
         {orders.length === 0 && <Empty>No hay pedidos para preparar.</Empty>}
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="cards gap-3!">
           {orders.map((order) => (
             <li key={order.id} className="panel">
               <Link to={open(order.id)} className="inline-block min-h-11 py-2.5 font-bold break-words text-ice underline">
@@ -32,7 +32,7 @@ export function ProductionDetail({ data, today }: { data: Production; today: str
       </Section>
       <Section title={`Entregas del Club (${data.deliveries.length})`}>
         {data.deliveries.length === 0 && <Empty>No hay entregas en este período.</Empty>}
-        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="cards gap-3!">
           {data.deliveries.map((delivery) => {
             const { order_id: orderId, orders: order } = delivery.club_subscriptions;
             return (
