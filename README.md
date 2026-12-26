@@ -59,6 +59,11 @@ New sections are added in `src/presentation/layout/navigation.ts` and `src/prese
   the orders and deliveries behind the numbers. Printable.
 - **Clientes**: search by name or phone, edit name, address and private notes, see the full history and total bought
   (cancelled excluded), write on WhatsApp or start a manual order filled in for them.
+- **Club**: deliveries this week, overdue, upcoming and done. Mark delivered or undo, reschedule, add notes, or
+  cancel one (final; its pots return to stock). The order detail shows its deliveries too.
+
+Only orders are live. Order changes refresh stock, production, Club and customers at once; what changes elsewhere
+shows on window focus or within a minute.
 
 On phones the bottom bar holds Pedidos, Nuevo and Historial; the other screens are under **Más**.
 

@@ -11,6 +11,7 @@ import { Dialog } from '../shared/Dialog.tsx';
 import { Empty, ErrorState, Loading } from '../shared/States.tsx';
 import { useNow } from '../shared/useNow.ts';
 import { AmountsSection } from './AmountsSection.tsx';
+import { ClubSection } from './ClubSection.tsx';
 import { CustomerSection } from './CustomerSection.tsx';
 import { NoteSection } from './NoteSection.tsx';
 import { PaymentSection } from './PaymentSection.tsx';
@@ -52,6 +53,7 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
           </div>
           <StatusSection order={order} />
           <CustomerSection order={order} />
+          <ClubSection orderId={order.id} />
           <AmountsSection order={order} />
           <PaymentSection order={order} />
           <NoteSection order={order} />
