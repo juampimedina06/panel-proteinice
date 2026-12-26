@@ -1,0 +1,66 @@
+# Feature: PROTENICE order panel (`pedidos`)
+
+- **Locator**: `odd/tasks/pedidos.md` | **Engram topic**: `odd/pedidos/tasks`
+- **Branches**: `feat/orders-panel` (this repo), `feat/supabase-orders` (`../protenice-web-2`)
+- **TDD**: off (no configured mode). Ordinary functional checks and automated tests apply.
+- **Route**: delegated, one writer per task, never in parallel.
+
+## Objective
+
+Sellers receive and manage ice-cream orders live. The storefront persists each order in Supabase before confirming it. Today it only builds a WhatsApp link, so orders can be lost.
+
+## Accepted decisions
+
+- Stack: Vite, React, TypeScript, Tailwind, TanStack Query, Supabase. `core/` never imports from `presentation/`.
+- Structural reference: `../../react-native/freelance/admin-web` (read-only). Do not copy its giant files, untyped mappings, or role check that passes when roles are missing.
+- Work directly against the hosted Supabase project, without Docker. **Every remote change is shown to the user and approved first.**
+- UI copy in Rioplatense Spanish, matching the storefront. Code, comments and docs in English.
+- No online payment. No public sign-up. Secrets never enter chat, git or browser bundles.
+
+## Database contract
+
+Money is integer ARS. All tables live in `public` with RLS enabled and explicit grants.
+
+| Table | Purpose |
+|---|---|
+| `staff` | `user_id` -> `auth.users`, `full_name`, `role` (`owner`, `seller`), `active` |
+| `store_settings` | Single row: `orders_open`, `closed_message`, `opening_hours` |
+| `flavors`, `sizes`, `combos` | Catalog, same ids as the storefront `src/config/catalogo.ts` |
+| `stock`, `stock_movements` | Pots per flavor and size, `tracked` false by default, plus an append-only ledger |
+| `customers` | Unique normalized phone, name, address, notes |
+| `orders` | Sequential number, source, status, delivery mode, customer snapshot, notes, subtotal, nullable shipping cost, discount, total, payment status and method, unique idempotency key, IP hash |
+| `order_items`, `order_item_pots` | Name and price snapshots; pots per flavor and size for production and stock |
+| `order_events` | Append-only history with actor |
+| `club_subscriptions`, `club_deliveries` | Protenice Club: 8 pots over 4 weekly deliveries |
+| `vote_candidates`, `votes` | One current vote per voter hash |
+
+Rules:
+
+1. Status: `new -> preparing -> ready -> delivered`. `cancelled` is reachable from every non-final status. Final statuses do not change. One step back is allowed between `preparing`/`ready` and their previous status.
+2. Totals are computed in the database from stored prices; client totals are ignored. Items use storefront cart keys: `h|<flavor>|<size>` and `c|<combo>|<chocolateCount>`.
+3. Web orders and votes enter only through functions executable by `service_role`. `anon` can only read the public catalog and store settings.
+4. The same idempotency key returns the original order. Web orders are rate limited by IP hash.
+5. Orders are rejected when the store is closed (web only), an item is unavailable, or tracked stock is insufficient. Stock is taken on creation and restored once on cancellation, safely under concurrency.
+6. Active staff read and operate orders. Only owners change prices, catalog, settings and staff. The last active owner cannot be removed. Inactive staff have no access.
+7. Orders, items, events and ledger rows are never written directly by clients, only through functions.
+8. `security definer` functions set an empty `search_path`, check the caller, and revoke the default `public` execute grant.
+
+## Checklist
+
+- [ ] **T1** Database: migrations, permissions, functions, catalog seed, automated tests. Push needs user approval.
+- [ ] **T2** Essential panel: login, live orders, sound, detail, payment, manual order.
+- [ ] **T3** Storefront: persist before confirming, catalog and votes from Supabase, optional WhatsApp button.
+- [ ] **T4** Management: products, stock, production, customers, Club.
+- [ ] **T5** Closing: summary, settings, staff, full mobile check.
+
+## Acceptance
+
+- 1 Cookies & Cream 1/2 kg plus 2 Chocolate 1/4 kg totals 33840 with pickup and 45360 with delivery.
+- A storefront order appears in the panel without reloading.
+- A failed save never shows confirmation and never clears the cart.
+- `anon` cannot read orders, customers, staff or votes.
+
+## Progress
+
+- Scaffold, Supabase CLI and project link ready. Hosted project verified empty: Postgres 17, one confirmed user, sign-up disabled.
+- Pending from user: `SUPABASE_SECRET_KEY` in the storefront `.env.local` (needed by T3).
