@@ -27,7 +27,10 @@ export function SizeCard({ size, canEdit }: { size: AdminSize; canEdit: boolean 
       return price === undefined || price === from ? [] : [{ column, label: `${label} ${size.label}`, from, to: price }];
     });
     setErrors(found);
-    if (!Object.values(found).some(Boolean) && next.length > 0) setLines(next);
+    if (Object.values(found).some(Boolean)) return;
+    // The same amount written differently is not a change.
+    if (next.length === 0) return form.reset();
+    setLines(next);
   };
 
   const confirm = () => {

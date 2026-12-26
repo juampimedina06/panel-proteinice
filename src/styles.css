@@ -103,6 +103,10 @@ body:has(dialog[open]) {
     display: block;
     font: 13px/1.5 ui-sans-serif, system-ui, sans-serif;
   }
+  /* An order opened over a printable screen prints only its ticket. */
+  body:has(.print-ticket) .print-sheet {
+    display: none;
+  }
   @page {
     margin: 4mm;
   }
