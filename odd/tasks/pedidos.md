@@ -49,7 +49,7 @@ Rules:
 
 - [x] **T1** Database: migrations, permissions, functions, catalog seed, automated tests. Push needs user approval.
 - [x] **T2** Essential panel: login, live orders, sound, detail, payment, manual order.
-- [ ] **T3** Storefront: persist before confirming, catalog and votes from Supabase, optional WhatsApp button.
+- [x] **T3** Storefront: persist before confirming, catalog and votes from Supabase, optional WhatsApp button.
 - [ ] **T4** Management: products, stock, production, customers, Club.
 - [ ] **T5** Closing: summary, settings, staff, full mobile check.
 
@@ -68,4 +68,8 @@ Rules:
 - Do not run `config push`: `supabase/config.jsonc` has sign-up enabled, unlike the hosted project.
 - T2 done (delegated, `4dd375d`..`4d87a2d`). 79/79 tests, typecheck and build pass. Native review of the high-risk candidate: granted, one critical finding (toast link outside the router blanked the panel on the first web order) corrected and validated, approved and acknowledged. Reviewed boundary: `4d87a2d`.
 - Signed-in screens, sound, printing and Realtime delivery still need a check by the user.
-- T2 follow-up before T3: fix the non-blocking findings (sound button mutes, internal note on ticket, offline mutations, request timeout, suspended audio, stale amount draft, swallowed errors, sign-out failure, history past the end).
+- T2 follow-up (done in `5c81922`..`37c79d9`): fixed the non-blocking findings (sound button mutes, internal note on ticket, offline mutations, request timeout, suspended audio, stale amount draft, swallowed errors, sign-out failure, history past the end).
+- Panel follow-up reviewed (high, granted) and approved without required corrections. Reviewed boundary: `37c79d9`. Its non-blocking findings move to T4.
+- T3 done in `../protenice-web-2` (`4a6dd0f`, `fc2147b`). 30/30 tests and typecheck pass; checked against a local fake Supabase and in headless Edge. The live catalog is served.
+- T3 native review (high, granted): one critical finding (checkout stole focus while typing) corrected in `fc2147b`. Closure unavailable: gentle-ai 3.6.1 stopped with `captured_artifacts_unverifiable`, then its bound STATUS failed twice with `repository context is invalid`. The correction was never independently validated. Known upstream (#3961, #5419); nothing was posted because `gh` is not installed.
+- Pending: a real end-to-end order by the user (no orders in the hosted database yet), and a production build of the storefront after `fc2147b` (its dev server is using `.next`).
