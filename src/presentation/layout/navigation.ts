@@ -26,7 +26,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { group: 'Pedidos', to: '/historial', label: 'Historial', icon: icons.ClockIcon, primary: true },
   { group: 'Tienda', to: '/productos', label: 'Productos', icon: icons.ConeIcon },
   { group: 'Tienda', to: '/stock', label: 'Stock', icon: icons.PotIcon },
-  { group: 'Tienda', to: '/produccion', label: 'Producción', icon: icons.WhiskIcon },
+  { group: 'Tienda', to: '/produccion', label: 'Producción', icon: icons.ScoopIcon },
   { group: 'Clientes', to: '/clientes', label: 'Clientes', icon: icons.PeopleIcon },
   { group: 'Clientes', to: '/club', label: 'Club', icon: icons.CalendarIcon },
   { group: 'Gestión', to: '/resumen', label: 'Resumen', icon: icons.ChartIcon },

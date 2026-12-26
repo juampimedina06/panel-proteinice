@@ -1,5 +1,5 @@
 import { Ban, CheckCheck, type LucideIcon } from 'lucide-react';
-import { BagIcon, BellIcon, WhiskIcon, type Icon } from '../shared/PixelIcons.tsx';
+import { BagIcon, BellIcon, ScoopIcon, type Icon } from '../shared/PixelIcons.tsx';
 import type { DeliveryMode, Order, OrderStatus, PaymentMethod, PaymentStatus } from '../../core/orders/order.ts';
 import type { AdvanceStatus } from '../../core/orders/status.ts';
 
@@ -18,7 +18,7 @@ export const isWaitingTooLong = (order: Pick<Order, 'status' | 'created_at'>, no
 
 export const STATUS_CONFIG: Record<OrderStatus, StatusConfig> = {
   new: { label: 'Nuevo', plural: 'Nuevos', icon: BellIcon },
-  preparing: { label: 'Preparando', plural: 'Preparando', icon: WhiskIcon },
+  preparing: { label: 'Preparando', plural: 'Preparando', icon: ScoopIcon },
   ready: { label: 'Listo', plural: 'Listos', icon: BagIcon },
   delivered: { label: 'Entregado', plural: 'Entregados', icon: CheckCheck },
   cancelled: { label: 'Cancelado', plural: 'Cancelados', icon: Ban },
