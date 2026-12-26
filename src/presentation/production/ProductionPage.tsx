@@ -1,4 +1,5 @@
 import { Printer } from 'lucide-react';
+import { Outlet } from 'react-router';
 import { formatDay, today as todayOf } from '../../core/orders/dates.ts';
 import { clubUntil, HORIZONS, parseHorizon } from '../../core/production/production.ts';
 import { useCatalog } from '../manualOrder/useCatalog.ts';
@@ -54,6 +55,7 @@ export default function ProductionPage() {
           </QueryGate>
         )}
       </QueryGate>
+      <Outlet />
     </>
   );
 }

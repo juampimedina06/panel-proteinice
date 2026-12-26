@@ -26,11 +26,17 @@ export function whatsappMessage(order: MessageOrder): string {
  * Normalized national numbers have 10 digits. Anything else gets a link without a recipient,
  * so WhatsApp asks which contact to use instead of messaging a wrong number.
  */
-export function whatsappLink(order: MessageOrder): { url: string; direct: boolean } {
-  const direct = /^\d{10}$/.test(order.customer_phone);
-  const to = direct ? `549${order.customer_phone}` : '';
-  return { url: `https://wa.me/${to}?text=${encodeURIComponent(whatsappMessage(order))}`, direct };
+export function contactLink(phone: string, message: string): { url: string; direct: boolean } {
+  const direct = /^\d{10}$/.test(phone);
+  const to = direct ? `549${phone}` : '';
+  return { url: `https://wa.me/${to}?text=${encodeURIComponent(message)}`, direct };
 }
+
+export function whatsappLink(order: MessageOrder): { url: string; direct: boolean } {
+  return contactLink(order.customer_phone, whatsappMessage(order));
+}
+
+export const greeting = (name: string) => `Hola ${name.trim().split(/\s+/)[0]}! Soy de PROTENICE.`;
 
 export function mapsLink(address: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${address}, Córdoba, Argentina`)}`;

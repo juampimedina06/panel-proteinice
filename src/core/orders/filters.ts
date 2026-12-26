@@ -41,20 +41,29 @@ export function parseFilters(params: URLSearchParams): HistoryFilters {
   };
 }
 
+/** True when a search term looks like a number rather than a name. */
+export const isNumericSearch = (search: string) => /^[#\d\s+().-]+$/.test(search);
+
+/** Digits as stored: without country code or trunk zero. */
+export function phoneTerm(digits: string): string {
+  return digits.replace(/^(00)?(549?)(?=\d{10}$)/, '').replace(/^0/, '') || digits;
+}
+
+/** A name term safe to use inside an `ilike` pattern. */
+export const nameTerm = (search: string) => search.replace(/["\\%*]/g, '').trim();
+
 /**
  * PostgREST `or` expression for a search term: order number or phone when it looks numeric,
  * customer name otherwise. Returns null when there is nothing usable to search.
  */
 export function searchExpression(search: string): { or: string } | { name: string } | null {
-  if (/^[#\d\s+().-]+$/.test(search)) {
+  if (isNumericSearch(search)) {
     const digits = search.replace(/\D/g, '');
     if (!digits) return null;
-    // Stored phones have no country code or trunk zero.
-    const phone = digits.replace(/^(00)?(549?)(?=\d{10}$)/, '').replace(/^0/, '') || digits;
-    const conditions = [`customer_phone.ilike."*${phone}*"`];
+    const conditions = [`customer_phone.ilike."*${phoneTerm(digits)}*"`];
     if (digits.length <= 12) conditions.unshift(`number.eq.${Number(digits)}`);
     return { or: conditions.join(',') };
   }
-  const name = search.replace(/["\\%*]/g, '').trim();
+  const name = nameTerm(search);
   return name ? { name: `%${name}%` } : null;
 }

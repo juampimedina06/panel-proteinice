@@ -2,6 +2,8 @@ import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-r
 import { LoginPage } from '../auth/LoginPage.tsx';
 import { RequireStaff } from '../auth/RequireStaff.tsx';
 import { AppLayout } from '../layout/AppLayout.tsx';
+import CustomerPage from '../customers/CustomerPage.tsx';
+import CustomersPage from '../customers/CustomersPage.tsx';
 import { LiveOrdersProvider } from '../live/LiveOrdersProvider.tsx';
 import { ManualOrderPage } from '../manualOrder/ManualOrderPage.tsx';
 import { OrderDetailRoute } from '../orderDetail/OrderDetailRoute.tsx';
@@ -33,7 +35,9 @@ const routes: RouteObject[] = [
           { path: '/pedidos/nuevo', element: <ManualOrderPage /> },
           { path: '/productos', element: <ProductsPage /> },
           { path: '/stock', element: <StockPage /> },
-          { path: '/produccion', element: <ProductionPage /> },
+          { path: '/produccion', element: <ProductionPage />, children: [{ path: ':orderId', element: <OrderDetailRoute /> }] },
+          { path: '/clientes', element: <CustomersPage /> },
+          { path: '/clientes/:customerId', element: <CustomerPage />, children: [{ path: ':orderId', element: <OrderDetailRoute /> }] },
           { path: '/historial', element: <HistoryPage />, children: [{ path: ':orderId', element: <OrderDetailRoute /> }] },
         ],
       },

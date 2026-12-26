@@ -36,6 +36,7 @@ src/
     stock/        Stock reads, adjustments and the double-send guard
     production/   Pots to prepare
     club/         Club deliveries
+    customers/    Customer search, history and edits
     manualOrder/  Form schema, idempotent submit
     notifications/ New-order detection, sound
     errors/       Database error codes to Spanish messages
@@ -56,6 +57,8 @@ New sections are added in `src/presentation/layout/navigation.ts` and `src/prese
   value is read again.
 - **Producción**: pots to prepare by flavor and size for a chosen Club horizon, next to the free tracked stock, with
   the orders and deliveries behind the numbers. Printable.
+- **Clientes**: search by name or phone, edit name, address and private notes, see the full history and total bought
+  (cancelled excluded), write on WhatsApp or start a manual order filled in for them.
 
 On phones the bottom bar holds Pedidos, Nuevo and Historial; the other screens are under **Más**.
 

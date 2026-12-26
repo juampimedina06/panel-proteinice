@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { isOverdue, potsLabel } from '../../core/club/club.ts';
 import { formatDay } from '../../core/orders/dates.ts';
 import type { Production } from '../../core/production/production.actions.ts';
@@ -8,6 +8,8 @@ import { Section } from '../shared/Section.tsx';
 import { Empty } from '../shared/States.tsx';
 
 export function ProductionDetail({ data, today }: { data: Production; today: string }) {
+  const { search } = useLocation();
+  const open = (orderId: string) => ({ pathname: `/produccion/${orderId}`, search });
   const orders = looseOrders(data.orders, new Set(data.clubComboIds));
   return (
     <>
@@ -16,7 +18,7 @@ export function ProductionDetail({ data, today }: { data: Production; today: str
         <ul className="flex flex-col gap-2">
           {orders.map((order) => (
             <li key={order.id} className="panel">
-              <Link to={`/pedidos/${order.id}`} className="font-bold break-words text-ice underline">
+              <Link to={open(order.id)} className="font-bold break-words text-ice underline">
                 #{order.number} · {order.customer_name}
               </Link>
               <p className="text-sm text-muted">{STATUS_CONFIG[order.status].label} · {MODE_LABEL[order.delivery_mode]}</p>
@@ -34,7 +36,7 @@ export function ProductionDetail({ data, today }: { data: Production; today: str
             const { order_id: orderId, orders: order } = delivery.club_subscriptions;
             return (
               <li key={delivery.id} className="panel">
-                <Link to={`/pedidos/${orderId}`} className="font-bold break-words text-ice underline">
+                <Link to={open(orderId)} className="font-bold break-words text-ice underline">
                   #{order.number} · {order.customer_name}
                 </Link>
                 <p>
