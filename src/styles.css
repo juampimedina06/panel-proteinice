@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-navy: #0a1626;
+  --color-panel: #12223a;
+  --color-raised: #1a2e4b;
+  --color-line: #2c4466;
+  --color-ink: #eef3fa;
+  --color-muted: #a9bdd9;
+  --color-ice: #6fd6ff;
+  --color-amber: #ffb51f;
+  --color-danger: #ff8a80;
+  --color-ok: #7be0a1;
+}
+
+html,
+body {
+  background: var(--color-navy);
+  color: var(--color-ink);
+  font-family: Inter, system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ice);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .input {
+    @apply min-h-11 w-full rounded-lg border border-line bg-navy px-3 py-2 text-base text-ink placeholder:text-muted/70;
+  }
+  .input[aria-invalid='true'] {
+    @apply border-danger;
+  }
+  .panel {
+    @apply rounded-xl border border-line bg-panel p-4;
+  }
+}
+
+/* Native dialogs: a right-hand drawer on desktop, full screen on phones. */
+dialog {
+  color: var(--color-ink);
+  background: var(--color-navy);
+}
+dialog::backdrop {
+  background: rgb(2 8 18 / 0.7);
+}
+dialog.drawer {
+  margin: 0 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+}
+@media (min-width: 64rem) {
+  dialog.drawer {
+    width: 34rem;
+    border-left: 1px solid var(--color-line);
+  }
+}
+dialog.modal {
+  margin: auto;
+  width: min(28rem, calc(100vw - 2rem));
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.print-ticket {
+  display: none;
+}
+@media print {
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+  #root,
+  dialog {
+    display: none !important;
+  }
+  .print-ticket {
+    display: block;
+    width: 72mm;
+    font: 12px/1.4 ui-monospace, monospace;
+  }
+  @page {
+    margin: 4mm;
+  }
+}
