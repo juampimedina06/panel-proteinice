@@ -51,7 +51,7 @@ Rules:
 - [x] **T2** Essential panel: login, live orders, sound, detail, payment, manual order.
 - [x] **T3** Storefront: persist before confirming, catalog and votes from Supabase, optional WhatsApp button.
 - [x] **T4** Management: products, stock, production, customers, Club.
-- [ ] **T5** Closing: summary, settings, staff, full mobile check.
+- [x] **T5** Closing: summary, settings, staff, full mobile check.
 
 ## Acceptance
 
@@ -77,3 +77,5 @@ Rules:
 - T5 built (delegated, `3b84c44`..`fe8cf28`). 147/147 tests, typecheck and build pass. Native review (medium, granted): approved without required corrections. Reviewed boundary: `fe8cf28`. Migration `20261226085018_reports_and_staff_by_email.sql` awaits user approval; T5 stays open until it is applied and checked.
 - Real end-to-end order confirmed by the user and in the database: two web orders with correct totals, and a status change saved from the panel.
 - Follow-ups (non-blocking): staff edits have no concurrent-change check; assert combo revenue in `tests/sales-breakdown.test.js`.
+- T5 migration applied with user approval. Live check: both functions denied to the public role, existing orders, customers and staff unchanged. The signed-in result of each function still needs a look by the user.
+- Next: publishing (hosting, domain, environment variables, GitHub push), all pending user decisions. Nothing has been pushed.
