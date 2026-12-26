@@ -13,8 +13,8 @@ const ALL_TABLES = [...PUBLIC_TABLES, ...STAFF_TABLES, 'votes'];
 
 const SERVICE_FUNCTIONS = ['cast_vote', 'create_web_order'];
 const STAFF_FUNCTIONS = [
-  'adjust_stock', 'create_manual_order', 'is_owner', 'is_staff', 'production_pending',
-  'sales_summary', 'set_order_discount', 'set_order_payment', 'set_order_shipping',
+  'add_staff_by_email', 'adjust_stock', 'create_manual_order', 'is_owner', 'is_staff', 'production_pending',
+  'sales_breakdown', 'sales_summary', 'set_order_discount', 'set_order_payment', 'set_order_shipping',
   'set_order_status', 'set_staff_member', 'update_club_delivery', 'update_order_internal_note',
   'vote_totals',
 ];
@@ -148,6 +148,8 @@ h.it('staff functions reject inactive staff and strangers', async () => {
     ['set_staff_member', [USERS.stranger, 'owner', true, 'Intruder']],
     ['production_pending', []],
     ['sales_summary', ['2026-01-01', '2026-01-02']],
+    ['sales_breakdown', ['2026-01-01', '2026-01-02']],
+    ['add_staff_by_email', ['a@example.com', 'Intruder']],
     ['vote_totals', []],
   ];
   for (const who of ['inactive', 'stranger']) {

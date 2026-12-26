@@ -22,7 +22,7 @@ export const ERROR_MESSAGES = {
   order_not_found: 'No encontramos ese pedido.',
   delivery_not_found: 'No encontramos esa entrega.',
   stock_not_found: 'No encontramos ese stock.',
-  user_not_found: 'No encontramos ese usuario.',
+  user_not_found: 'No encontramos ninguna cuenta con esos datos. Creala primero en Supabase y revisá el email.',
   invalid_transition: 'Ese cambio de estado ya no es posible. Revisá el estado actual.',
   order_cancelled: 'El pedido está cancelado.',
   delivery_cancelled: 'La entrega está cancelada.',
@@ -34,11 +34,14 @@ export const ERROR_MESSAGES = {
   invalid_range: 'Revisá el rango de fechas.',
   invalid_candidate: 'Ese candidato no está disponible.',
   last_owner: 'Tiene que quedar al menos un dueño activo.',
+  already_staff: 'Esa cuenta ya está en la lista. Para volver a habilitarla, activala desde ahí.',
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_MESSAGES;
 
 export const NETWORK_MESSAGE = 'No hay conexión con el servidor. Revisá internet y probá de nuevo.';
+export const MISSING_FUNCTION_MESSAGE =
+  'Esta parte todavía no está activada en la base de datos. Falta aplicar la última actualización; el resto del panel funciona normal.';
 export const CONFLICT_MESSAGE = 'Cambió desde otro dispositivo. Revisá el valor actual antes de guardar.';
 export const UNKNOWN_MESSAGE = 'Algo salió mal. Probá de nuevo.';
 

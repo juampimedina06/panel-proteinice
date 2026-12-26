@@ -1,7 +1,7 @@
-import { ERROR_MESSAGES, NETWORK_MESSAGE, UNKNOWN_MESSAGE, isErrorCode, type ErrorCode } from './errorMessages.ts';
+import { ERROR_MESSAGES, MISSING_FUNCTION_MESSAGE, NETWORK_MESSAGE, UNKNOWN_MESSAGE, isErrorCode, type ErrorCode } from './errorMessages.ts';
 
 export class AppError extends Error {
-  readonly code: ErrorCode | 'network' | 'conflict' | 'unknown';
+  readonly code: ErrorCode | 'network' | 'conflict' | 'missing_function' | 'unknown';
   /** Cart key or `flavor|size` for item errors. */
   readonly detail: string | null;
 
@@ -54,6 +54,8 @@ export function toAppError(error: unknown): AppError {
   const detail = typeof details === 'string' && details !== '' ? details : null;
   if (isErrorCode(text)) return new AppError(text, ERROR_MESSAGES[text], detail, error);
   if (code === '42501') return new AppError('not_authorized', ERROR_MESSAGES.not_authorized, null, error);
+  // PostgREST does not know the function: its migration has not been applied yet.
+  if (code === 'PGRST202') return new AppError('missing_function', MISSING_FUNCTION_MESSAGE, null, error);
   if (/failed to fetch|fetch failed|networkerror|load failed|aborted|timed out/i.test(text)) {
     return new AppError('network', NETWORK_MESSAGE, null, error);
   }

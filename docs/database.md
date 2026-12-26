@@ -60,6 +60,9 @@ update_club_delivery(p_delivery_id uuid, p_status text = null, p_scheduled_date 
 production_pending(p_club_until date = null) -> rows (flavor_id, size_id, pots)
 sales_summary(p_from date, p_to date) -> rows (day, orders, total, paid_total, pending_total)
 vote_totals() -> rows (candidate_id, name, votes)
+sales_breakdown(p_from date, p_to date) -> jsonb
+  {delivery: [{id, orders, total}], source: [{id, orders, total}], flavors: [{id, name, pots}],
+   sizes: [{id, name, pots}], combos: [{id, name, units, total}]}
 is_staff() -> boolean
 is_owner() -> boolean
 ```
@@ -68,9 +71,12 @@ is_owner() -> boolean
 
 ```
 set_staff_member(p_user_id uuid, p_role text, p_active boolean, p_full_name text = null) -> staff
+add_staff_by_email(p_email text, p_full_name text, p_role text = 'seller') -> staff
 ```
 
-The auth user must already exist; `p_full_name` is required when adding.
+Both need the auth user to exist already. `set_staff_member` takes its id and requires `p_full_name` when adding;
+`add_staff_by_email` matches the email ignoring case and surrounding spaces, checks the caller before looking it up
+(so it cannot be used to discover registered emails) and never changes someone who is already staff.
 
 ## Error codes
 
@@ -103,6 +109,7 @@ The code is the exact `error.message`. Item errors carry the cart key (or `flavo
 | `invalid_range` | Missing date or `from` after `to` |
 | `invalid_candidate` | Unknown or inactive vote candidate |
 | `last_owner` | Would leave no active owner |
+| `already_staff` | `add_staff_by_email` for an account that is already in `staff` |
 
 ## Permissions
 
@@ -114,7 +121,7 @@ The code is the exact `error.message`. Item errors carry the cart key (or `flavo
 | `votes` | - | - | - (`vote_totals`) | - (`vote_totals`) | - (`cast_vote`) |
 | `create_web_order`, `cast_vote` | - | - | - | - | execute |
 | Staff functions | - | rejected | execute | execute | - |
-| `set_staff_member` | - | rejected | rejected | execute | - |
+| `set_staff_member`, `add_staff_by_email` | - | rejected | rejected | execute | - |
 
 A read that RLS filters returns no rows; a filtered update affects no rows. The panel edits catalog and customer rows
 with the loaded values as filters (compare and swap), and treats zero affected rows as a conflict or a permission error.
@@ -150,4 +157,5 @@ enable RLS on whatever they create.
     stay out of stock.
 - **Production**: loose and combo pots of `new`/`preparing` orders, plus pending Club deliveries due
   up to `p_club_until` (default today plus 6 days, overdue included) of non-cancelled orders.
-- **Sales summary**: by creation day in `America/Argentina/Cordoba`, inclusive, cancelled excluded.
+- **Sales summary and breakdown**: by creation day in `America/Argentina/Cordoba`, inclusive, cancelled excluded.
+  Flavor and size pots count loose and combo pots as ordered, including all Club pots.
