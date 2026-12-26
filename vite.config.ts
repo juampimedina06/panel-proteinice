@@ -11,6 +11,8 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            // The config module must run with the library, before any chunk that builds schemas.
+            { name: 'zod', test: /node_modules[\\/]zod[\\/]|src[\\/]core[\\/]zodConfig/ },
             { name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ },
           ],
         },
