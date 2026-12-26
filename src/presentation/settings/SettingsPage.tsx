@@ -1,4 +1,5 @@
 import { useStaff } from '../auth/useStaff.ts';
+import { PageHeader } from '../shared/PageHeader.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { DeviceSection } from './DeviceSection.tsx';
 import { StaffSection } from './StaffSection.tsx';
@@ -11,8 +12,8 @@ export default function SettingsPage() {
   const canEdit = useStaff().data?.role === 'owner';
   return (
     <>
-      <h1 className="mb-2 text-2xl font-bold">Configuración</h1>
-      {!canEdit && <p className="mb-4 text-muted">Solo los dueños pueden cambiar la tienda: acá la podés consultar.</p>}
+      <PageHeader title="Configuración"
+        help={canEdit ? 'La tienda web, este dispositivo, la votación y el equipo.' : 'Solo los dueños pueden cambiar la tienda: acá la podés consultar.'} />
       <QueryGate query={settings} label="Cargando configuración…">
         {(data) => <StoreSection settings={data} canEdit={canEdit} />}
       </QueryGate>

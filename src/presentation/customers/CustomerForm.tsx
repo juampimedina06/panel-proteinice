@@ -22,7 +22,7 @@ export function CustomerForm({ customer }: { customer: Customer }) {
   };
 
   return (
-    <form noValidate onSubmit={submit} className="panel mb-4 flex flex-col gap-3">
+    <form noValidate onSubmit={submit} className="panel flex flex-col gap-3">
       <h2 className="text-lg font-bold">Datos</h2>
       <fieldset disabled={save.isPending} className="flex flex-col gap-3">
         <Field label="Nombre" error={errors.name}>

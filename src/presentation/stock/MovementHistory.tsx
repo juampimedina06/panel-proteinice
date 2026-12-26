@@ -39,14 +39,14 @@ export function MovementHistory({ names }: { names: ReadonlyMap<string, string> 
             ) : (
               <ul className="flex flex-col gap-2">
                 {rows.map((movement) => (
-                  <li key={movement.id} className="panel flex flex-wrap items-baseline justify-between gap-x-3">
+                  <li key={movement.id} className="panel flex flex-wrap items-center justify-between gap-x-3 py-3">
                     <p className="min-w-0 break-words">
-                      <strong>{movement.delta > 0 ? `+${movement.delta}` : movement.delta}</strong>{' '}
+                      <strong data-tone={movement.delta > 0 ? 'ok' : 'quiet'} className="chip font-display mr-2 min-w-12 justify-center text-lg">{movement.delta > 0 ? `+${movement.delta}` : movement.delta}</strong>{' '}
                       {names.get(potKey(movement.flavor_id, movement.size_id)) ?? movement.flavor_id} · quedaron {movement.balance}
                       <span className="block">
                         {MOVEMENT_LABEL[movement.reason]}
                         {movement.order_id && (
-                          <> <Link to={`/pedidos/${movement.order_id}`} className="text-ice underline">
+                          <> <Link to={`/pedidos/${movement.order_id}`} className="inline-flex min-h-11 min-w-11 items-center justify-center font-bold text-ice underline">
                             #{movement.orders?.number ?? '?'}
                           </Link></>
                         )}

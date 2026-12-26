@@ -21,7 +21,7 @@ export function AddMemberForm() {
   return (
     <form noValidate onSubmit={form.handleSubmit((values) => add.mutate(values, { onSuccess: () => form.reset() }))}
       className="panel flex flex-col gap-3">
-      <h3 className="font-bold">Sumar un vendedor</h3>
+      <h3 className="text-lg font-bold">Sumar un vendedor</h3>
       <ol className="list-decimal pl-5 text-sm text-muted">
         <li>En el panel de Supabase, entrá a Authentication › Users › Add user › Create new user.</li>
         <li>Poné el email y una contraseña, con «Auto Confirm User» marcado.</li>

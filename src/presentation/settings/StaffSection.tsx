@@ -27,8 +27,11 @@ export function StaffSection() {
               <>
                 <ul className="panel flex flex-col divide-y divide-line">
                   {list.map((row) => (
-                    <li key={row.user_id} className="flex items-center justify-between gap-3 py-2">
-                      <div className="min-w-0">
+                    <li key={row.user_id} className="flex items-center justify-between gap-3 py-3">
+                      <span aria-hidden className="font-display grid size-11 shrink-0 place-items-center rounded-full bg-raised text-lg font-bold text-ice">
+                        {row.full_name.charAt(0).toUpperCase()}
+                      </span>
+                      <div className="min-w-0 flex-1">
                         <p className="font-bold break-words">{row.full_name}{row.user_id === myId && ' (vos)'}</p>
                         <p className={`text-sm ${row.active ? 'text-muted' : 'text-amber'}`}>
                           {ROLE_LABEL[row.role]} · {row.active ? 'Activo' : 'Desactivado'}

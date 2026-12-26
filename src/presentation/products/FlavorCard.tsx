@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { PotImage } from '../shared/PotImage.tsx';
+import { potImage } from '../shared/productArt.ts';
 import { textErrors, type AdminFlavor } from '../../core/products/products.ts';
 import { Button } from '../shared/Button.tsx';
 import { StaleNotice } from '../shared/StaleNotice.tsx';
@@ -25,7 +27,10 @@ export function FlavorCard({ flavor, canEdit }: { flavor: AdminFlavor; canEdit: 
 
   return (
     <article className="panel flex flex-col gap-3">
-      <h3 className="text-lg font-bold">{flavor.name}</h3>
+      <div className="flex items-center gap-3">
+        <PotImage src={potImage(flavor.id)} size={64} />
+        <h3 className="min-w-0 text-lg font-bold">{flavor.name}</h3>
+      </div>
       <AvailabilitySwitch name={flavor.name} available={flavor.available} canEdit={canEdit} pending={toggle.isPending}
         onToggle={() => toggle.mutate({
           table: 'flavors', id: flavor.id, expected: { available: flavor.available }, changes: { available: !flavor.available },

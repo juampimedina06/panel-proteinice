@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { CANDIDATE_NAME_LIMITS, candidateNameError, type Candidate } from '../../core/settings/settings.ts';
+import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '../shared/Button.tsx';
 import { Field } from '../shared/Field.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
@@ -23,9 +24,12 @@ function CandidateCard({ candidate, canEdit }: { candidate: Candidate; canEdit: 
 
   return (
     <article className="panel flex min-w-0 flex-col gap-3">
-      <h3 className="font-bold break-words">{candidate.name}</h3>
+      <h3 className="text-lg font-bold break-words">{candidate.name}</h3>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className={`font-bold ${candidate.active ? 'text-ok' : 'text-amber'}`}>{candidate.active ? 'Se puede votar' : 'Oculto'}</span>
+        <span data-tone={candidate.active ? 'ok' : 'warn'} className="chip">
+          {candidate.active ? <Eye aria-hidden className="size-4" /> : <EyeOff aria-hidden className="size-4" />}
+          {candidate.active ? 'Se puede votar' : 'Oculto'}
+        </span>
         {canEdit && (
           <Button pending={toggle.isPending} aria-label={`${candidate.active ? 'Ocultar' : 'Mostrar'} ${candidate.name}`}
             onClick={() => toggle.mutate({ id: candidate.id, expected: { active: candidate.active }, changes: { active: !candidate.active } })}>

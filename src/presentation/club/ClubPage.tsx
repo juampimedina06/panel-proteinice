@@ -2,6 +2,7 @@ import { Outlet } from 'react-router';
 import { CLUB_VIEWS, parseClubView, splitPending, type ClubView } from '../../core/club/club.ts';
 import { DELIVERED_PER_PAGE } from '../../core/club/club.actions.ts';
 import { today as todayOf } from '../../core/orders/dates.ts';
+import { PageHeader } from '../shared/PageHeader.tsx';
 import { Pager } from '../shared/Pager.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { useNow } from '../shared/useNow.ts';
@@ -37,7 +38,7 @@ function Pending({ view, today, empty }: { view: Exclude<ClubView, 'entregadas'>
             {(delivered) => (
               <>
                 {groups.atrasadas.length > 0 && (
-                  <p role="status" className="mb-2 font-bold text-amber">Además hay {groups.atrasadas.length} atrasadas.</p>
+                  <p role="status" data-tone="warn" className="notice mb-3 font-bold text-amber">Además hay {groups.atrasadas.length} atrasadas.</p>
                 )}
                 <DeliveryList today={today} empty={empty}
                   deliveries={[...groups.semana, ...delivered].sort((a, b) => a.scheduled_date.localeCompare(b.scheduled_date))} />
@@ -58,12 +59,10 @@ export default function ClubPage() {
 
   return (
     <>
-      <h1 className="mb-2 text-2xl font-bold">Club</h1>
-      <p className="mb-3 text-muted">Protenice Club: 4 entregas semanales por suscripción.</p>
-      <div role="group" aria-label="Vista" className="mb-3 flex flex-wrap gap-1">
+      <PageHeader title="Club" help="Protenice Club: 4 entregas semanales por suscripción." />
+      <div role="group" aria-label="Vista" className="segmented mb-4 max-w-2xl">
         {CLUB_VIEWS.map((option) => (
-          <button key={option.id} type="button" aria-pressed={view === option.id} onClick={() => change('ver', option.id)}
-            className={`min-h-11 rounded-lg border px-3 text-sm font-bold ${view === option.id ? 'border-ice bg-raised text-ice' : 'border-line text-muted'}`}>
+          <button key={option.id} type="button" aria-pressed={view === option.id} onClick={() => change('ver', option.id)} className="segment">
             {option.label}
           </button>
         ))}

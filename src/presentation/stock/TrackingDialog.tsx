@@ -22,7 +22,7 @@ export function TrackingDialog({ name, pots, tracked, pending, onClose, onConfir
           <li>Los pedidos ya cargados no se descontaron: restalos con una corrección.</li>
         </ul>
       )}
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-3">
         <Button autoFocus onClick={onClose}>No, volver</Button>
         <Button variant="primary" pending={pending} onClick={onConfirm}>{tracked ? 'Desactivar' : 'Activar'}</Button>
       </div>

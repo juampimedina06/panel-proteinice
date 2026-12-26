@@ -1,4 +1,4 @@
-import { MessageCircle, Phone } from 'lucide-react';
+import { ArrowLeft, MessageCircle, Phone } from 'lucide-react';
 import { Link, Outlet, useParams } from 'react-router';
 import { contactLink, greeting } from '../../core/orders/whatsapp.ts';
 import { buttonClass } from '../shared/Button.tsx';
@@ -14,26 +14,29 @@ function CustomerDetail({ customerId }: { customerId: string }) {
   const orders = useCustomerOrders(customerId);
   return (
     <>
-      <Link to="/clientes" className="mb-2 inline-flex min-h-11 items-center text-ice underline">Volver a clientes</Link>
+      <Link to="/clientes" className="btn btn-ghost mb-2 -ml-3">
+        <ArrowLeft aria-hidden className="size-5" />
+        Volver a clientes
+      </Link>
       <QueryGate query={customer}>
         {(data) => {
           if (!data) return <Empty>No encontramos ese cliente.</Empty>;
           const whatsapp = contactLink(data.phone, greeting(data.name));
           return (
             <>
-              <h1 className="mb-2 text-2xl font-bold break-words">{data.name}</h1>
-              <a href={`tel:${data.phone}`} className="mb-2 flex min-h-11 items-center gap-2 text-ice underline">
-                <Phone aria-hidden className="size-4" />
-                {data.phone}
-              </a>
-              <div className="mb-4 flex flex-wrap gap-2">
+              <h1 className="font-display mb-3 text-3xl font-bold break-words">{data.name}</h1>
+              <div className="mb-5 flex flex-wrap gap-3">
                 <StartOrderButton customer={data} />
+                <a href={`tel:${data.phone}`} className={buttonClass('secondary')}>
+                  <Phone aria-hidden className="size-5 text-ice" />
+                  {data.phone}
+                </a>
                 <a href={whatsapp.url} target="_blank" rel="noreferrer" className={buttonClass('secondary')}>
-                  <MessageCircle aria-hidden className="size-5" />
+                  <MessageCircle aria-hidden className="size-5 text-ok" />
                   {whatsapp.direct ? 'Escribir por WhatsApp' : 'Abrir WhatsApp y elegir contacto'}
                 </a>
               </div>
-              <div className="grid gap-4 xl:grid-cols-2">
+              <div className="grid items-start gap-4 xl:grid-cols-2">
                 <CustomerForm customer={data} />
                 <QueryGate query={orders} label="Cargando pedidos…">
                   {(list) => <CustomerHistory customerId={customerId} list={list} />}

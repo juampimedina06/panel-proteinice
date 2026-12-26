@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { LineThumb } from '../shared/PotImage.tsx';
+import { comboImages } from '../shared/productArt.ts';
 import { checkPrice } from '../../core/products/price.ts';
 import { textErrors, type AdminCombo } from '../../core/products/products.ts';
 import { Button } from '../shared/Button.tsx';
@@ -42,7 +44,10 @@ export function ComboCard({ combo, canEdit }: { combo: AdminCombo; canEdit: bool
 
   return (
     <article className="panel flex flex-col gap-3">
-      <h3 className="text-lg font-bold">{combo.name}</h3>
+      <div className="flex items-center gap-3">
+        <LineThumb images={comboImages(combo.id)} size={64} />
+        <h3 className="min-w-0 text-lg font-bold">{combo.name}</h3>
+      </div>
       <AvailabilitySwitch name={combo.name} available={combo.available} canEdit={canEdit} pending={toggle.isPending}
         onToggle={() => toggle.mutate({
           table: 'combos', id: combo.id, expected: { available: combo.available }, changes: { available: !combo.available },

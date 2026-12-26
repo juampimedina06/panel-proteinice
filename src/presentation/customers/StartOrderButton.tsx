@@ -37,7 +37,7 @@ export function StartOrderButton({ customer }: { customer: Customer }) {
           <p className="mb-4 text-muted">
             Se borra lo que habías cargado en «Nuevo». Si intentaste guardarlo, revisá en Pedidos que no haya quedado cargado.
           </p>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button autoFocus onClick={() => setConfirming(false)}>No, volver</Button>
             <Button variant="danger" onClick={start}>Sí, reemplazar</Button>
           </div>

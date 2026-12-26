@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { PotImage } from '../shared/PotImage.tsx';
+import { potImage } from '../shared/productArt.ts';
 import { checkPrice } from '../../core/products/price.ts';
 import type { AdminSize } from '../../core/products/products.ts';
 import { Button } from '../shared/Button.tsx';
@@ -45,7 +47,10 @@ export function SizeCard({ size, canEdit }: { size: AdminSize; canEdit: boolean 
 
   return (
     <article className="panel flex flex-col gap-3">
-      <h3 className="text-lg font-bold">Pote {size.label}</h3>
+      <div className="flex items-center gap-3">
+        <PotImage src={potImage('choco', size.id)} size={64} />
+        <h3 className="min-w-0 text-lg font-bold">Pote {size.label}</h3>
+      </div>
       <form noValidate onSubmit={review} className="flex flex-col gap-3">
         <fieldset disabled={save.isPending} className="grid grid-cols-2 gap-3">
           {PRICES.map(([column, label]) => (

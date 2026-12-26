@@ -1,3 +1,4 @@
+import { CircleCheck, CirclePause } from 'lucide-react';
 import { Button } from '../shared/Button.tsx';
 
 interface Props {
@@ -9,7 +10,13 @@ interface Props {
 }
 
 export function AvailabilitySwitch({ name, available, canEdit, pending, onToggle }: Props) {
-  const state = <span className={`font-bold ${available ? 'text-ok' : 'text-amber'}`}>{available ? 'Disponible' : 'No disponible'}</span>;
+  const Icon = available ? CircleCheck : CirclePause;
+  const state = (
+    <span data-tone={available ? 'ok' : 'warn'} className="chip">
+      <Icon aria-hidden className="size-4" />
+      {available ? 'Disponible' : 'No disponible'}
+    </span>
+  );
   if (!canEdit) return state;
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">

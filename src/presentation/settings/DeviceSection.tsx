@@ -16,9 +16,9 @@ export function DeviceSection() {
 
   return (
     <Section title="Este dispositivo">
-      <div className="panel flex flex-col gap-4">
+      <div className="panel flex max-w-2xl flex-col gap-4">
         <p className="text-sm text-muted">Valen solo para este teléfono o computadora.</p>
-        <label className="flex min-h-11 items-center gap-3 font-semibold">
+        <label className="sunken flex min-h-14 items-center gap-3 px-3 font-bold">
           <input type="checkbox" className="size-6" checked={soundOn} onChange={(event) => setSoundOn(event.target.checked)} />
           Sonido de pedidos nuevos
         </label>

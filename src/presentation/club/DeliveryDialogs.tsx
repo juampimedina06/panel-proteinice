@@ -47,7 +47,7 @@ export function DeliveryDialog({ kind, title, date, note, mutation, onClose }: P
           </ul>
         )}
         <MutationError error={mutation.error} />
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-3">
           <Button autoFocus={kind === 'cancel'} onClick={onClose}>Volver</Button>
           <Button type="submit" variant={kind === 'cancel' ? 'danger' : 'primary'} pending={mutation.isPending}>
             {kind === 'cancel' ? 'Sí, cancelar entrega' : 'Guardar'}

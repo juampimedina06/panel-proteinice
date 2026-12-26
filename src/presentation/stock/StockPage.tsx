@@ -1,5 +1,6 @@
 import { useCatalog } from '../manualOrder/useCatalog.ts';
 import { isLowStock, potKey } from '../../core/stock/stock.ts';
+import { PageHeader } from '../shared/PageHeader.tsx';
 import { potNames } from '../shared/potNames.ts';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { Section } from '../shared/Section.tsx';
@@ -16,11 +17,7 @@ export default function StockPage() {
 
   return (
     <>
-      <h1 className="mb-2 text-2xl font-bold">Stock</h1>
-      <p className="mb-4 text-muted">
-        Potes libres por sabor y tamaño. Con el control activado, cada pedido nuevo los descuenta al cargarse y los devuelve si se
-        cancela.
-      </p>
+      <PageHeader title="Stock" help="Potes libres. Con control, cada pedido nuevo los descuenta y al cancelarlo vuelven." />
       <QueryGate query={catalog} label="Cargando catálogo…">
         {(data) => {
           const names = potNames(data);
@@ -32,8 +29,8 @@ export default function StockPage() {
                   const byKey = new Map(rows.map((row) => [potKey(row.flavor_id, row.size_id), row]));
                   return (
                     <Section title="Potes">
-                      {low > 0 && <p role="status" className="mb-2 font-bold text-amber">{low} con stock bajo.</p>}
-                      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                      {low > 0 && <p role="status" data-tone="warn" className="notice mb-3 font-bold text-amber">{low} con stock bajo.</p>}
+                      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(17rem,100%),1fr))] gap-4">
                         {[...names].map(([key, name]) => {
                           const row = byKey.get(key);
                           return row && <StockCard key={key} stock={row} name={name} stocks={stocks} onCheck={check} />;

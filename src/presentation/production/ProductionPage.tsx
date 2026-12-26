@@ -5,6 +5,7 @@ import { clubUntil, HORIZONS, parseHorizon } from '../../core/production/product
 import { useCatalog } from '../manualOrder/useCatalog.ts';
 import { Button } from '../shared/Button.tsx';
 import { Field } from '../shared/Field.tsx';
+import { PageHeader } from '../shared/PageHeader.tsx';
 import { potNames } from '../shared/potNames.ts';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { useNow } from '../shared/useNow.ts';
@@ -24,8 +25,8 @@ export default function ProductionPage() {
 
   return (
     <>
-      <h1 className="mb-3 text-2xl font-bold">Producción</h1>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+      <PageHeader title="Producción" help="Lo que hay que preparar, por sabor y tamaño." />
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <Field label="Entregas del Club a incluir" hint={`Hasta el ${formatDay(until)}, atrasadas incluidas.`}>
           {(aria) => (
             <select {...aria} className="input" value={horizon} onChange={(event) => change('dias', event.target.value)}>

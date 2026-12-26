@@ -24,21 +24,21 @@ export function CustomerHistory({ customerId, list }: { customerId: string; list
     <section aria-label="Historial de pedidos">
       <BrokenOrders orders={list.broken} />
       {list.broken.length > 0 && <p className="mb-2 text-amber">Los totales no incluyen esos pedidos.</p>}
-      <dl className="panel mb-3 grid gap-2 sm:grid-cols-3">
+      <dl className="panel mb-4 grid gap-3 sm:grid-cols-3">
         {stats.map(([label, value]) => (
-          <div key={label}>
+          <div key={label} className="sunken p-3">
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="text-xl font-bold">{value}</dd>
+            <dd className="font-display text-2xl font-bold">{value}</dd>
           </div>
         ))}
       </dl>
       <h2 className="mb-2 text-lg font-bold">Pedidos</h2>
       {list.orders.length === 0 && <Empty>Todavía no tiene pedidos.</Empty>}
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-3">
         {list.orders.slice(0, shown).map((order) => (
-          <li key={order.id} className="relative flex flex-col gap-1 rounded-xl border border-line bg-panel p-3 hover:border-ice">
+          <li key={order.id} data-status={order.status} className="panel panel-link relative flex flex-col gap-1 border-l-4 border-l-(--tone) p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Link to={{ pathname: `/clientes/${customerId}/${order.id}`, search }} className="font-bold after:absolute after:inset-0">
+              <Link to={{ pathname: `/clientes/${customerId}/${order.id}`, search }} className="font-display text-xl font-bold after:absolute after:inset-0 after:rounded-2xl">
                 #{order.number} · {pesos(order.total)}
               </Link>
               <StatusBadge status={order.status} />

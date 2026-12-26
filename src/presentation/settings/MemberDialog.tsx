@@ -59,7 +59,7 @@ export function MemberDialog({ member, list, myId, onClose }: Props) {
         {check.blocked && <p role="alert" className="font-bold text-amber">{check.blocked}</p>}
         {confirming && warning && <p role="alert" className="font-bold text-amber">{warning}</p>}
         <MutationError error={update.error} />
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-3">
           <Button onClick={onClose}>Cancelar</Button>
           <Button type="submit" variant="primary" pending={update.isPending} disabled={Boolean(check.blocked)}>
             {confirming && warning ? 'Sí, confirmar' : 'Guardar'}

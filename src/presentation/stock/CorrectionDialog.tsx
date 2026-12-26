@@ -38,7 +38,7 @@ export function CorrectionDialog({ name, pots, pending, onClose, onSubmit }: Pro
         <Field label="Motivo" error={errors.note}>
           {(aria) => <input {...aria} className="input" maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />}
         </Field>
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-wrap justify-end gap-3">
           <Button onClick={onClose}>Volver</Button>
           <Button type="submit" variant="primary" pending={pending}>Guardar corrección</Button>
         </div>

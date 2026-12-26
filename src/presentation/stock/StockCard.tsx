@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react';
+import { Lock, LockOpen, TriangleAlert } from 'lucide-react';
 import { isLowStock, parseDelta, potKey, type Stock } from '../../core/stock/stock.ts';
 import { Button } from '../shared/Button.tsx';
 import { Field } from '../shared/Field.tsx';
+import { potImage } from '../shared/productArt.ts';
+import { PotImage } from '../shared/PotImage.tsx';
 import { CorrectionDialog } from './CorrectionDialog.tsx';
 import { TrackingDialog } from './TrackingDialog.tsx';
 import { UnknownOutcome } from './UnknownOutcome.tsx';
@@ -32,12 +35,26 @@ export function StockCard({ stock, name, stocks, onCheck }: Props) {
   };
 
   return (
-    <article className={`panel flex flex-col gap-3 ${low ? 'border-amber' : ''}`}>
-      <h3 className="font-bold">{name}</h3>
-      <p>
-        <span className={`text-3xl font-bold ${low ? 'text-amber' : ''}`}>{stock.pots}</span> potes
-        {low && <span className="ml-2 rounded-full bg-amber px-2 text-sm font-bold text-navy">Stock bajo</span>}
-        <span className="block text-sm text-muted">{stock.tracked ? 'Con control: los pedidos descuentan.' : 'Sin control: los pedidos no descuentan.'}</span>
+    <article className={`panel flex flex-col gap-3 ${low ? 'border-amber! border-2' : ''}`}>
+      <div className="flex items-center gap-3">
+        <PotImage src={potImage(stock.flavor_id, stock.size_id)} size={64} />
+        <h3 className="min-w-0 flex-1 text-lg leading-snug font-bold">{name}</h3>
+      </div>
+      <p className="sunken flex flex-wrap items-center justify-center gap-x-3 px-3 py-2">
+        <span className={`font-display text-7xl leading-none font-bold ${low ? 'text-amber' : ''}`}>{stock.pots}</span>{' '}
+        <span className="text-lg font-bold text-muted">potes</span>
+        <span className="flex w-full flex-wrap items-center justify-center gap-2 pt-1">
+          {low && (
+            <span data-tone="warn" className="chip bg-amber! text-navy!">
+              <TriangleAlert aria-hidden className="size-4" />
+              Stock bajo
+            </span>
+          )}
+          <span className="flex items-center gap-1.5 text-sm text-muted">
+            {stock.tracked ? <Lock aria-hidden className="size-4" /> : <LockOpen aria-hidden className="size-4" />}
+            {stock.tracked ? 'Con control: los pedidos descuentan.' : 'Sin control: los pedidos no descuentan.'}
+          </span>
+        </span>
       </p>
       {busy === 'unknown' ? (
         <UnknownOutcome name={name} pots={stock.pots} onCheck={onCheck} onRelease={() => stocks.release(key)} />
@@ -51,7 +68,7 @@ export function StockCard({ stock, name, stocks, onCheck }: Props) {
             </div>
             <Button type="submit" variant="primary" className="mt-6" pending={busy === 'sending'}>Sumar</Button>
           </form>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap justify-between gap-2 border-t border-line pt-3">
             <Button disabled={Boolean(busy)} onClick={() => setDialog('correct')} aria-label={`Corregir ${name}`}>Corregir</Button>
             <Button variant="ghost" disabled={Boolean(busy)} onClick={() => setDialog('tracking')}
               aria-label={`${stock.tracked ? 'Desactivar' : 'Activar'} control de ${name}`}>

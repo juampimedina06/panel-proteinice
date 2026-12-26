@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { TEXT_MAX, type StoreSettings } from '../../core/settings/settings.ts';
+import { DoorClosed, DoorOpen } from 'lucide-react';
 import { Button } from '../shared/Button.tsx';
 import { Dialog } from '../shared/Dialog.tsx';
 import { Field } from '../shared/Field.tsx';
@@ -15,15 +16,20 @@ function OpenSwitch({ open, canEdit }: { open: boolean; canEdit: boolean }) {
     save.mutate({ expected: { orders_open: !next }, changes: { orders_open: next } }, { onSettled: () => setConfirming(false) });
 
   return (
-    <div className={`panel flex flex-col gap-3 border-2 ${open ? 'border-ok' : 'border-amber'}`}>
-      <p role="status" className={`text-xl font-bold ${open ? 'text-ok' : 'text-amber'}`}>
-        {open ? 'La tienda web está ABIERTA' : 'La tienda web está CERRADA'}
-      </p>
+    <div className={`panel flex flex-col gap-3 border-2! ${open ? 'border-ok!' : 'border-amber!'}`}>
+      <div className="flex items-center gap-3">
+        <span aria-hidden className={`grid size-14 shrink-0 place-items-center rounded-2xl text-navy ${open ? 'bg-ok' : 'bg-amber'}`}>
+          {open ? <DoorOpen className="size-8" /> : <DoorClosed className="size-8" />}
+        </span>
+        <p role="status" className={`font-display text-2xl leading-tight font-bold ${open ? 'text-ok' : 'text-amber'}`}>
+          {open ? 'La tienda web está ABIERTA' : 'La tienda web está CERRADA'}
+        </p>
+      </div>
       <p className="text-muted">
         {open ? 'Los clientes pueden hacer pedidos desde la web.' : 'No entran pedidos por la web.'} Los pedidos a mano funcionan siempre.
       </p>
       {canEdit && (
-        <Button variant={open ? 'danger' : 'primary'} className="self-start" pending={save.isPending && !confirming}
+        <Button variant={open ? 'danger' : 'primary'} className="btn-lg" pending={save.isPending && !confirming}
           onClick={() => (open ? setConfirming(true) : set(true))}>
           {open ? 'Cerrar pedidos web' : 'Abrir pedidos web'}
         </Button>
@@ -31,7 +37,7 @@ function OpenSwitch({ open, canEdit }: { open: boolean; canEdit: boolean }) {
       {confirming && (
         <Dialog variant="modal" title="¿Cerrar los pedidos web?" onClose={() => setConfirming(false)}>
           <p className="mb-4 text-muted">Los clientes van a ver el mensaje de cierre y no van a poder pedir hasta que alguien vuelva a abrir.</p>
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button autoFocus onClick={() => setConfirming(false)}>No, volver</Button>
             <Button variant="primary" pending={save.isPending} onClick={() => set(false)}>Sí, cerrar</Button>
           </div>

@@ -14,7 +14,7 @@ export function UnknownOutcome({ name, pots, onCheck, onRelease }: Props) {
   const [checked, setChecked] = useState(false);
   const [checking, setChecking] = useState(false);
   return (
-    <div role="alert" className="flex flex-col items-start gap-2 rounded-lg border border-amber p-3">
+    <div role="alert" data-tone="warn" className="notice flex-col items-start">
       <p className="font-bold text-amber">No sabemos si el último cambio de {name} se guardó.</p>
       {checked ? (
         <>

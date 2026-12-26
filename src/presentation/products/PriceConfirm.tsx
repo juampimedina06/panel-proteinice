@@ -31,7 +31,7 @@ export function PriceConfirm({ lines, pending, onCancel, onConfirm }: Props) {
         <p role="alert" className="mb-3 font-bold text-amber">Es un cambio mucho más grande de lo habitual. Revisá los números.</p>
       )}
       <p className="mb-4 text-sm text-muted">Vale para los pedidos nuevos; los ya cargados no cambian.</p>
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap justify-end gap-3">
         <Button autoFocus onClick={onCancel}>No, volver</Button>
         <Button variant="primary" pending={pending} onClick={onConfirm}>Sí, cambiar</Button>
       </div>
