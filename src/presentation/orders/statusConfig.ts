@@ -1,20 +1,26 @@
-import type { DeliveryMode, OrderStatus, PaymentMethod, PaymentStatus } from '../../core/orders/order.ts';
+import { Ban, CheckCheck, ChefHat, PackageCheck, Sparkles, type LucideIcon } from 'lucide-react';
+import type { DeliveryMode, Order, OrderStatus, PaymentMethod, PaymentStatus } from '../../core/orders/order.ts';
 import type { AdvanceStatus } from '../../core/orders/status.ts';
 
 interface StatusConfig {
   label: string;
   /** Column and tab title. */
   plural: string;
-  badge: string;
-  accent: string;
+  icon: LucideIcon;
 }
 
+/** Minutes a new order can wait before its age is shown as urgent. */
+const WAIT_LIMIT_MIN = 10;
+
+export const isWaitingTooLong = (order: Pick<Order, 'status' | 'created_at'>, now: number) =>
+  order.status === 'new' && now - Date.parse(order.created_at) >= WAIT_LIMIT_MIN * 60_000;
+
 export const STATUS_CONFIG: Record<OrderStatus, StatusConfig> = {
-  new: { label: 'Nuevo', plural: 'Nuevos', badge: 'bg-amber text-navy', accent: 'border-l-amber' },
-  preparing: { label: 'Preparando', plural: 'Preparando', badge: 'bg-ice text-navy', accent: 'border-l-ice' },
-  ready: { label: 'Listo', plural: 'Listos', badge: 'bg-ok text-navy', accent: 'border-l-ok' },
-  delivered: { label: 'Entregado', plural: 'Entregados', badge: 'bg-raised text-muted', accent: 'border-l-line' },
-  cancelled: { label: 'Cancelado', plural: 'Cancelados', badge: 'bg-danger text-navy', accent: 'border-l-danger' },
+  new: { label: 'Nuevo', plural: 'Nuevos', icon: Sparkles },
+  preparing: { label: 'Preparando', plural: 'Preparando', icon: ChefHat },
+  ready: { label: 'Listo', plural: 'Listos', icon: PackageCheck },
+  delivered: { label: 'Entregado', plural: 'Entregados', icon: CheckCheck },
+  cancelled: { label: 'Cancelado', plural: 'Cancelados', icon: Ban },
 };
 
 /** Button that moves an order forward INTO each status. */

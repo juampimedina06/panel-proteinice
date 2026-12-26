@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import type { HistoryFilters } from '../../core/orders/filters.ts';
 import { DELIVERY_MODES, ORDER_STATUSES, PAYMENT_STATUSES } from '../../core/orders/order.ts';
 import { Button } from '../shared/Button.tsx';
@@ -29,7 +29,7 @@ export function HistoryFiltersForm({ filters, onChange, onClear }: Props) {
   );
 
   return (
-    <div className="panel mb-4 flex flex-col gap-3">
+    <div className="panel mb-5 flex flex-col gap-3">
       <form role="search" className="flex items-end gap-2"
         onSubmit={(event) => {
           event.preventDefault();
@@ -49,7 +49,8 @@ export function HistoryFiltersForm({ filters, onChange, onClear }: Props) {
         {date('Desde', 'desde', filters.from)}
         {date('Hasta', 'hasta', filters.to)}
       </div>
-      <Button variant="ghost" className="self-start" onClick={onClear}>Limpiar filtros</Button>
+      <Button variant="ghost" className="self-start" onClick={onClear}>
+        <X aria-hidden className="size-4" />Limpiar filtros</Button>
     </div>
   );
 }

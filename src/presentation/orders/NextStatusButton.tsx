@@ -32,9 +32,9 @@ export function NextStatusButton({ order, mutation, className }: Props) {
         <Dialog variant="modal" title={`¿Entregaste el pedido #${order.number}?`} onClose={() => setConfirming(false)}>
           <p className="mb-4 text-muted">No se puede deshacer.</p>
           {order.payment_status === 'pending' && (
-            <p className="mb-4 font-bold text-amber">Todavía figura sin cobrar: {pesos(order.total)}.</p>
+            <p data-tone="warn" className="notice mb-4 font-bold text-amber">Todavía figura sin cobrar: {pesos(order.total)}.</p>
           )}
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-3">
             <Button autoFocus onClick={() => setConfirming(false)}>No, volver</Button>
             <Button variant="primary" pending={mutation.isPending} onClick={advance}>Sí, entregado</Button>
           </div>
