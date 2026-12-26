@@ -50,7 +50,7 @@ Rules:
 - [x] **T1** Database: migrations, permissions, functions, catalog seed, automated tests. Push needs user approval.
 - [x] **T2** Essential panel: login, live orders, sound, detail, payment, manual order.
 - [x] **T3** Storefront: persist before confirming, catalog and votes from Supabase, optional WhatsApp button.
-- [ ] **T4** Management: products, stock, production, customers, Club.
+- [x] **T4** Management: products, stock, production, customers, Club.
 - [ ] **T5** Closing: summary, settings, staff, full mobile check.
 
 ## Acceptance
@@ -73,3 +73,4 @@ Rules:
 - T3 done in `../protenice-web-2` (`4a6dd0f`, `fc2147b`). 30/30 tests and typecheck pass; checked against a local fake Supabase and in headless Edge. The live catalog is served.
 - T3 native review (high, granted): one critical finding (checkout stole focus while typing) corrected in `fc2147b`. Closure unavailable: gentle-ai 3.6.1 stopped with `captured_artifacts_unverifiable`, then its bound STATUS failed twice with `repository context is invalid`. The correction was never independently validated. Known upstream (#3961, #5419); nothing was posted because `gh` is not installed.
 - Pending: a real end-to-end order by the user (no orders in the hosted database yet), and a production build of the storefront after `fc2147b` (its dev server is using `.next`).
+- T4 done (delegated, `4c78d07`..`5ad4086`), no schema change. 129/129 tests, typecheck and build pass; the live API resolves every new embedded query (relationship check with the publishable key, no data read). Real saves from the new screens are untested. Native review: high, declined by the user for this candidate.
