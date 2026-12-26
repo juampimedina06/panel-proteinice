@@ -3,6 +3,7 @@ import { LoginPage } from '../auth/LoginPage.tsx';
 import { RequireStaff } from '../auth/RequireStaff.tsx';
 import { AppLayout } from '../layout/AppLayout.tsx';
 import { LiveOrdersProvider } from '../live/LiveOrdersProvider.tsx';
+import { OrderDetailRoute } from '../orderDetail/OrderDetailRoute.tsx';
 import { HistoryPage } from '../orders/HistoryPage.tsx';
 import { OrdersPage } from '../orders/OrdersPage.tsx';
 
@@ -18,8 +19,8 @@ export const router = createBrowserRouter([
           </LiveOrdersProvider>
         ),
         children: [
-          { path: '/pedidos', element: <OrdersPage /> },
-          { path: '/historial', element: <HistoryPage /> },
+          { path: '/pedidos', element: <OrdersPage />, children: [{ path: ':orderId', element: <OrderDetailRoute /> }] },
+          { path: '/historial', element: <HistoryPage />, children: [{ path: ':orderId', element: <OrderDetailRoute /> }] },
         ],
       },
     ],

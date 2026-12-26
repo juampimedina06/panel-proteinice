@@ -24,3 +24,9 @@ export async function fetchStaff(client: Client, userId: string): Promise<Staff 
   if (error) throw toAppError(error);
   return data === null ? null : staffSchema.parse(data);
 }
+
+export async function fetchStaffList(client: Client): Promise<Staff[]> {
+  const { data, error } = await client.from('staff').select(STAFF_COLUMNS);
+  if (error) throw toAppError(error);
+  return staffSchema.array().parse(data);
+}

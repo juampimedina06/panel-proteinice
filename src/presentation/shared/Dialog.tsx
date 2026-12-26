@@ -25,6 +25,10 @@ export function Dialog({ title, variant, onClose, children }: Props) {
 
   return (
     <dialog ref={ref} className={variant} aria-labelledby={titleId}
+      // The browser may close it anyway on a repeated Escape: keep the route in step.
+      onClose={(event) => {
+        if (event.target === ref.current && !ref.current?.open) onClose();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         event.stopPropagation();
