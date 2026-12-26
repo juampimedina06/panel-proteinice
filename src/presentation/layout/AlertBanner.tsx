@@ -12,7 +12,7 @@ export function AlertBanner() {
       <p className="min-w-48 flex-1 font-bold">
         {pending.length === 1 ? '1 pedido web sin atender' : `${pending.length} pedidos web sin atender`}
       </p>
-      <Link to="/pedidos?tab=new" className="font-semibold text-ice underline">Ver nuevos</Link>
+      <Link to="/pedidos?tab=new" className="inline-flex min-h-11 items-center font-semibold text-ice underline">Ver nuevos</Link>
       <Button variant="primary" onClick={() => acknowledge(pending)}>{soundOn ? 'Silenciar aviso' : 'Marcar como visto'}</Button>
     </div>
   );

@@ -21,6 +21,14 @@ body {
   color-scheme: dark;
 }
 
+/* A name or note without spaces wraps instead of widening the page on a phone: `anywhere`, unlike
+   `break-word`, also lets grid and flex items shrink. */
+main,
+dialog,
+.break-words {
+  overflow-wrap: anywhere;
+}
+
 :focus-visible {
   outline: 3px solid var(--color-ice);
   outline-offset: 2px;

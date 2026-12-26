@@ -34,7 +34,7 @@ export function StaffSection() {
                           {ROLE_LABEL[row.role]} · {row.active ? 'Activo' : 'Desactivado'}
                         </p>
                       </div>
-                      <Button onClick={() => setEditing(row.user_id)} aria-label={`Editar a ${row.full_name}`}>Editar</Button>
+                      <Button className="shrink-0" onClick={() => setEditing(row.user_id)} aria-label={`Editar a ${row.full_name}`}>Editar</Button>
                     </li>
                   ))}
                 </ul>

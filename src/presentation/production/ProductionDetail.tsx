@@ -18,7 +18,7 @@ export function ProductionDetail({ data, today }: { data: Production; today: str
         <ul className="flex flex-col gap-2">
           {orders.map((order) => (
             <li key={order.id} className="panel">
-              <Link to={open(order.id)} className="font-bold break-words text-ice underline">
+              <Link to={open(order.id)} className="inline-block min-h-11 py-2.5 font-bold break-words text-ice underline">
                 #{order.number} · {order.customer_name}
               </Link>
               <p className="text-sm text-muted">{STATUS_CONFIG[order.status].label} · {MODE_LABEL[order.delivery_mode]}</p>
@@ -36,7 +36,7 @@ export function ProductionDetail({ data, today }: { data: Production; today: str
             const { order_id: orderId, orders: order } = delivery.club_subscriptions;
             return (
               <li key={delivery.id} className="panel">
-                <Link to={open(orderId)} className="font-bold break-words text-ice underline">
+                <Link to={open(orderId)} className="inline-block min-h-11 py-2.5 font-bold break-words text-ice underline">
                   #{order.number} · {order.customer_name}
                 </Link>
                 <p>

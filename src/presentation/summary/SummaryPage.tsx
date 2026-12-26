@@ -2,6 +2,7 @@ import { today } from '../../core/orders/dates.ts';
 import { dayCount, parsePeriod, periodRange, previousRange, type Range } from '../../core/reports/period.ts';
 import { fillDays, totals } from '../../core/reports/sales.ts';
 import { QueryGate } from '../shared/QueryGate.tsx';
+import { Empty } from '../shared/States.tsx';
 import { useNow } from '../shared/useNow.ts';
 import { useUrlParams } from '../shared/useUrlParams.ts';
 import { BreakdownSection } from './Breakdown.tsx';
@@ -35,7 +36,9 @@ export default function SummaryPage() {
             {(rows) => (
               <>
                 <StatTiles totals={totals(rows)} previous={previous.data && totals(previous.data)} against={against(range)} />
-                <DailyChart days={fillDays(rows, range)} />
+                {rows.length === 0
+                  ? <div className="mb-4"><Empty>No hubo ventas en este período.</Empty></div>
+                  : <DailyChart days={fillDays(rows, range)} />}
               </>
             )}
           </QueryGate>
