@@ -1,4 +1,4 @@
-import { CalendarCheck, ChartColumn, ChefHat, ClipboardList, History, IceCreamCone, Package, PlusCircle, Users, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, ChartColumn, ChefHat, ClipboardList, History, IceCreamCone, Package, PlusCircle, Settings, Users, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   to: string;
@@ -27,4 +27,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/clientes', label: 'Clientes', icon: Users },
   { to: '/club', label: 'Club', icon: CalendarCheck },
   { to: '/resumen', label: 'Resumen', icon: ChartColumn },
+  { to: '/configuracion', label: 'Configuración', icon: Settings },
 ];

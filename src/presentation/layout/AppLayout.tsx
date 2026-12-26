@@ -6,6 +6,7 @@ import { useSignOut } from '../auth/useSignOut.ts';
 import { useStaff } from '../auth/useStaff.ts';
 import { Button } from '../shared/Button.tsx';
 import { AlertBanner } from './AlertBanner.tsx';
+import { ClosedBanner } from './ClosedBanner.tsx';
 import { ConnectionIndicator } from './ConnectionIndicator.tsx';
 import { NavBar } from './NavBar.tsx';
 import { SoundControls } from './SoundControls.tsx';
@@ -18,7 +19,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[14rem_minmax(0,1fr)]">
-      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-navy px-3 py-2 lg:h-dvh lg:flex-col lg:flex-nowrap lg:items-stretch lg:gap-4 lg:border-r lg:border-b-0 lg:p-4">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-navy px-3 py-2 lg:h-dvh lg:flex-col lg:flex-nowrap lg:overflow-y-auto lg:items-stretch lg:gap-4 lg:border-r lg:border-b-0 lg:p-4">
         <img src="/images/logo.png" alt="PROTENICE" className="w-28 lg:w-full" />
         <NavBar newOrders={newOrders} />
         <div className="order-last w-full lg:order-none lg:w-auto"><ConnectionIndicator /></div>
@@ -33,6 +34,7 @@ export function AppLayout() {
       </header>
       <main className="min-w-0 p-3 pb-24 lg:p-6">
         <AlertBanner />
+        <ClosedBanner />
         <Outlet />
       </main>
     </div>
