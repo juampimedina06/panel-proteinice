@@ -34,6 +34,8 @@ src/
     catalog/      Catalog, cart keys, total estimate
     products/     Catalog editing and price rules
     stock/        Stock reads, adjustments and the double-send guard
+    production/   Pots to prepare
+    club/         Club deliveries
     manualOrder/  Form schema, idempotent submit
     notifications/ New-order detection, sound
     errors/       Database error codes to Spanish messages
@@ -52,6 +54,8 @@ New sections are added in `src/presentation/layout/navigation.ts` and `src/prese
 - **Stock**: free pots per flavor and size, batches, corrections with a reason, tracking on or off and the movement
   history. Changes are deltas: one travels at a time per pot, and if an answer is lost the pot stays locked until the
   value is read again.
+- **Producción**: pots to prepare by flavor and size for a chosen Club horizon, next to the free tracked stock, with
+  the orders and deliveries behind the numbers. Printable.
 
 On phones the bottom bar holds Pedidos, Nuevo and Historial; the other screens are under **Más**.
 

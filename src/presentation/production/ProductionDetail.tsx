@@ -1,0 +1,51 @@
+import { Link } from 'react-router';
+import { isOverdue, potsLabel } from '../../core/club/club.ts';
+import { formatDay } from '../../core/orders/dates.ts';
+import type { Production } from '../../core/production/production.actions.ts';
+import { looseOrders } from '../../core/production/production.ts';
+import { MODE_LABEL, STATUS_CONFIG } from '../orders/statusConfig.ts';
+import { Section } from '../shared/Section.tsx';
+import { Empty } from '../shared/States.tsx';
+
+export function ProductionDetail({ data, today }: { data: Production; today: string }) {
+  const orders = looseOrders(data.orders, new Set(data.clubComboIds));
+  return (
+    <>
+      <Section title={`Pedidos (${orders.length})`}>
+        {orders.length === 0 && <Empty>No hay pedidos para preparar.</Empty>}
+        <ul className="flex flex-col gap-2">
+          {orders.map((order) => (
+            <li key={order.id} className="panel">
+              <Link to={`/pedidos/${order.id}`} className="font-bold break-words text-ice underline">
+                #{order.number} · {order.customer_name}
+              </Link>
+              <p className="text-sm text-muted">{STATUS_CONFIG[order.status].label} · {MODE_LABEL[order.delivery_mode]}</p>
+              <ul>
+                {order.order_items.map((item) => <li key={item.id}>{item.quantity} × {item.name} ({item.detail})</li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section title={`Entregas del Club (${data.deliveries.length})`}>
+        {data.deliveries.length === 0 && <Empty>No hay entregas en este período.</Empty>}
+        <ul className="flex flex-col gap-2">
+          {data.deliveries.map((delivery) => {
+            const { order_id: orderId, orders: order } = delivery.club_subscriptions;
+            return (
+              <li key={delivery.id} className="panel">
+                <Link to={`/pedidos/${orderId}`} className="font-bold break-words text-ice underline">
+                  #{order.number} · {order.customer_name}
+                </Link>
+                <p>
+                  {formatDay(delivery.scheduled_date)} · {potsLabel(delivery)}
+                  {isOverdue(delivery, today) && <strong className="text-amber"> · Atrasada</strong>}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+    </>
+  );
+}

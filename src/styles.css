@@ -80,7 +80,8 @@ body:has(dialog[open]) {
   }
 }
 
-.print-ticket {
+.print-ticket,
+.print-sheet {
   display: none;
 }
 @media print {
@@ -97,6 +98,10 @@ body:has(dialog[open]) {
     display: block;
     width: 72mm;
     font: 12px/1.4 ui-monospace, monospace;
+  }
+  .print-sheet {
+    display: block;
+    font: 13px/1.5 ui-sans-serif, system-ui, sans-serif;
   }
   @page {
     margin: 4mm;

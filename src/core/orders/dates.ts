@@ -29,6 +29,26 @@ export function formatDateTime(iso: string): string {
   return format(new TZDate(new Date(iso).getTime(), TIME_ZONE), 'dd/MM/yyyy HH:mm');
 }
 
+/** Today's calendar day in Cordoba, as YYYY-MM-DD. */
+export function today(now: number): string {
+  return format(new TZDate(now, TIME_ZONE), 'yyyy-MM-dd');
+}
+
+/** Calendar arithmetic on YYYY-MM-DD days, free of time zones. */
+export function shiftDay(day: string, days: number): string {
+  const [year, month, date] = day.split('-').map(Number) as [number, number, number];
+  return new Date(Date.UTC(year, month - 1, date + days)).toISOString().slice(0, 10);
+}
+
+const WEEKDAYS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+/** "lun 05/01". */
+export function formatDay(day: string): string {
+  const [year, month, date] = day.split('-').map(Number) as [number, number, number];
+  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, date)).getUTCDay()];
+  return `${weekday} ${String(date).padStart(2, '0')}/${String(month).padStart(2, '0')}`;
+}
+
 /** Short relative age for cards: "recién", "hace 12 min", "hace 2 h 5 min", "hace 3 días". */
 export function elapsed(iso: string, now: number): string {
   const minutes = Math.max(0, Math.floor((now - new Date(iso).getTime()) / 60_000));
