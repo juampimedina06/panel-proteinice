@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { Link } from 'react-router';
@@ -9,6 +10,7 @@ import { pesos } from '../../core/money.ts';
 import { DELIVERY_MODES } from '../../core/orders/order.ts';
 import { MODE_LABEL } from '../orders/statusConfig.ts';
 import { Button, buttonClass } from '../shared/Button.tsx';
+import { Dialog } from '../shared/Dialog.tsx';
 import { Field } from '../shared/Field.tsx';
 import { ErrorState, Loading } from '../shared/States.tsx';
 import { ProductPicker } from './ProductPicker.tsx';
@@ -26,8 +28,22 @@ function productName(catalog: Catalog, detail: string): string {
 }
 
 function ManualOrderForm({ catalog }: { catalog: Catalog }) {
-  const form = useForm<ManualOrderValues>({ resolver: zodResolver(manualOrderSchema), defaultValues: EMPTY_ORDER });
   const create = useCreateOrder();
+  const form = useForm<ManualOrderValues>({ resolver: zodResolver(manualOrderSchema), defaultValues: create.values });
+  const values = useWatch({ control: form.control }) as ManualOrderValues;
+  const [discarding, setDiscarding] = useState(false);
+  const revision = useRef(create.revision);
+  const { save } = create;
+
+  // Keep the session draft in step with what is typed.
+  useEffect(() => save(values), [save, values]);
+  // Saved or discarded, possibly by an attempt started before this screen was reopened.
+  useEffect(() => {
+    if (revision.current === create.revision) return;
+    revision.current = create.revision;
+    form.reset(create.values);
+    window.scrollTo({ top: 0 });
+  }, [create.revision, create.values, form]);
   const [mode, items] = useWatch({ control: form.control, name: ['mode', 'items'] });
   const preview = estimate(catalog, items, mode);
   const { errors } = form.formState;
@@ -38,35 +54,31 @@ function ManualOrderForm({ catalog }: { catalog: Catalog }) {
     form.clearErrors('root');
   };
 
-  const submit = form.handleSubmit((values) => {
-    if (create.isPending) return;
-    create.mutate(values, {
-      onSuccess: () => {
-        form.reset(EMPTY_ORDER);
-        window.scrollTo({ top: 0 });
-      },
-      onError: (error) => {
-        const { code, message, detail } = toAppError(error);
-        const text = detail ? `${message} (${productName(catalog, detail)})` : message;
-        form.setError(errorField(code), { message: text });
-      },
+  const submit = form.handleSubmit((sent) => {
+    create.submit(sent).catch((error: unknown) => {
+      const { code, message, detail } = toAppError(error);
+      const text = detail ? `${message} (${productName(catalog, detail)})` : message;
+      form.setError(errorField(code), { message: text });
     });
   });
+  const { saved } = create;
+  const started = JSON.stringify(values) !== JSON.stringify(EMPTY_ORDER);
 
   return (
-    <form noValidate onSubmit={submit} onChange={() => create.data && create.reset()} className="grid gap-4 xl:grid-cols-2">
-      {create.data && (
-        <div role="status" className="panel flex flex-col gap-2 border-ok xl:col-span-2">
-          <p className="text-lg font-bold text-ok">
-            Pedido #{create.data.number} guardado. Total: {pesos(create.data.total)}
-            {create.data.shipping_cost === null && ' más envío a coordinar'}
+    <form noValidate onSubmit={submit} onChange={create.dismissSaved} className="grid gap-4 xl:grid-cols-2">
+      {saved && (
+        <div role="status" className={`panel flex flex-col gap-2 xl:col-span-2 ${saved.changesMayBeMissing ? 'border-amber' : 'border-ok'}`}>
+          <p className={`text-lg font-bold ${saved.changesMayBeMissing ? 'text-amber' : 'text-ok'}`}>
+            Pedido #{saved.number} guardado. Total: {pesos(saved.total)}
+            {saved.shipping_cost === null && ' más envío a coordinar'}
           </p>
-          {create.data.replayed && (
+          {saved.changesMayBeMissing && (
             <p className="text-amber">
-              Este pedido ya se había guardado en un intento anterior; si después cambiaste algo, no se aplicó. Revisalo.
+              Lo guardó un intento anterior y puede que no incluya tus últimos cambios: revisalo. El borrador sigue acá; si lo
+              guardás de nuevo se crea otro pedido.
             </p>
           )}
-          <Link to={`/pedidos/${create.data.id}`} className={buttonClass('secondary')}>Ver pedido</Link>
+          <Link to={`/pedidos/${saved.id}`} className={buttonClass('secondary')}>Ver pedido</Link>
         </div>
       )}
 
@@ -123,7 +135,23 @@ function ManualOrderForm({ catalog }: { catalog: Catalog }) {
             El total final lo calcula el sistema al guardar.
           </p>
           {errors.root?.message && <p role="alert" className="text-danger">{errors.root.message}</p>}
-          <Button type="submit" variant="primary" pending={create.isPending}>Guardar pedido</Button>
+          <Button type="submit" variant="primary" pending={create.pending}>Guardar pedido</Button>
+          {started && (
+            <Button variant="ghost" disabled={create.pending} onClick={() => setDiscarding(true)}>Descartar pedido</Button>
+          )}
+          {discarding && (
+            <Dialog variant="modal" title="¿Descartar este pedido?" onClose={() => setDiscarding(false)}>
+              <p className="mb-4 text-muted">Se borra lo que cargaste. Si un intento anterior llegó a guardarse, lo vas a ver en Pedidos.</p>
+              <div className="flex justify-end gap-2">
+                <Button autoFocus onClick={() => setDiscarding(false)}>No, volver</Button>
+                <Button variant="danger" onClick={() => {
+                  setDiscarding(false);
+                  form.clearErrors();
+                  create.discard();
+                }}>Sí, descartar</Button>
+              </div>
+            </Dialog>
+          )}
         </section>
       </div>
     </form>

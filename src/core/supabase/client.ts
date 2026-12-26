@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { timeoutFetch } from './timeout.ts';
 
 export type Client = SupabaseClient;
 
@@ -13,6 +14,6 @@ let client: Client | null = null;
 export function getClient(): Client {
   if (!url || !publishableKey) throw new Error('supabase_not_configured');
   // The worker keeps the Realtime heartbeat running while the tab is in the background.
-  client ??= createClient(url, publishableKey, { realtime: { worker: true } });
+  client ??= createClient(url, publishableKey, { realtime: { worker: true }, global: { fetch: timeoutFetch() } });
   return client;
 }

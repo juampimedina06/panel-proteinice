@@ -1,12 +1,11 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router/dom';
 import { isSupabaseConfigured } from '../../core/supabase/client.ts';
 import { AuthProvider } from '../auth/AuthProvider.tsx';
+import { createQueryClient } from './queryClient.ts';
 import { router } from './router.tsx';
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 10_000, retry: 2, refetchOnWindowFocus: 'always', refetchOnReconnect: 'always' } },
-});
+const queryClient = createQueryClient();
 
 export function App() {
   if (!isSupabaseConfigured) {

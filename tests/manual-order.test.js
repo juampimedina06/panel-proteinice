@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CATALOG_COLUMNS } from '../src/core/catalog/catalog.actions.ts';
 import { comboKey, comboSplits, estimate, flavorKey, isSplitAvailable, setQuantity } from '../src/core/catalog/cart.ts';
-import { createSubmitter } from '../src/core/manualOrder/manualOrder.actions.ts';
+import { createOrderDraft } from '../src/core/manualOrder/draft.ts';
+import { sendManualOrder } from '../src/core/manualOrder/manualOrder.actions.ts';
 import { EMPTY_ORDER, errorField, manualOrderArgs, manualOrderSchema } from '../src/core/manualOrder/manualOrder.ts';
 import { setup } from './harness.js';
 
@@ -56,20 +57,85 @@ test('validates the form and requires an address only for delivery', () => {
   assert.equal(errorField('network'), 'root');
 });
 
-test('reuses the idempotency key until the server confirms', async () => {
+const memoryStorage = () => {
+  const data = new Map();
+  return { getItem: (key) => data.get(key) ?? null, setItem: (key, value) => void data.set(key, value) };
+};
+const NETWORK = { data: null, error: { message: 'TypeError: Failed to fetch' } };
+const saved = (number, replayed = false) => ({
+  data: { id: `id-${number}`, number, total: 1, shipping_cost: 0, replayed }, error: null,
+});
+
+/** A draft whose RPC answers come from a queue, keeping the keys it was sent. */
+function draftWith(replies, storage = memoryStorage()) {
   const sent = [];
-  const replies = [
-    { data: null, error: { message: 'TypeError: Failed to fetch' } },
-    { data: { id: 'a', number: 1, total: 1, shipping_cost: 0, replayed: false }, error: null },
-    { data: { id: 'b', number: 2, total: 1, shipping_cost: null, replayed: false }, error: null },
-  ];
-  const client = { rpc: async (_name, args) => (sent.push(args.p_idempotency_key), replies.shift()) };
   let keys = 0;
-  const submit = createSubmitter(client, () => `key-${(keys += 1)}`);
-  await assert.rejects(submit(VALUES), { code: 'network' });
-  await submit(VALUES);
-  await submit(VALUES);
-  assert.deepEqual(sent, ['key-1', 'key-1', 'key-2']);
+  const client = { rpc: async (_name, args) => (sent.push(args.p_idempotency_key), replies.shift()) };
+  const open = () => createOrderDraft({
+    storage,
+    send: (key, values) => sendManualOrder(client, key, values),
+    generateKey: () => `key-000${(keys += 1)}`,
+  });
+  return { open, sent };
+}
+
+test('keeps the draft and its key until the server confirms, even after reopening the form', async () => {
+  const { open, sent } = draftWith([NETWORK, saved(1, true), saved(2)]);
+  const first = open();
+  first.save(VALUES);
+  await assert.rejects(first.submit(VALUES), { code: 'network' });
+  // Leaving the screen or reloading the tab reads the same draft back.
+  const again = open();
+  assert.deepEqual(again.getState().values, VALUES);
+  const result = await again.submit(VALUES);
+  assert.equal(result.changesMayBeMissing, false);
+  assert.deepEqual(again.getState().values, EMPTY_ORDER);
+  await again.submit(VALUES);
+  assert.equal(sent[0], sent[1]);
+  assert.notEqual(sent[2], sent[1]);
+});
+
+test('does not mistake a changed order for a replay of the earlier one', async () => {
+  const { open, sent } = draftWith([NETWORK, saved(1, true), saved(2)]);
+  const draft = open();
+  await assert.rejects(draft.submit(VALUES));
+  const changed = { ...VALUES, name: 'Otra Persona' };
+  draft.save(changed);
+  const result = await draft.submit(changed);
+  assert.equal(result.changesMayBeMissing, true);
+  assert.deepEqual(draft.getState().values, changed);
+  draft.dismissSaved();
+  assert.ok(draft.getState().saved);
+  await draft.submit(changed);
+  assert.equal(sent[0], sent[1]);
+  assert.notEqual(sent[2], sent[1]);
+});
+
+test('forgets contents the database rejected, and renews the key on discard', async () => {
+  const rejected = { data: null, error: { message: 'insufficient_stock' } };
+  const { open, sent } = draftWith([rejected, saved(1, true), NETWORK, saved(2)]);
+  const draft = open();
+  await assert.rejects(draft.submit(VALUES), { code: 'insufficient_stock' });
+  assert.equal((await draft.submit({ ...VALUES, name: 'Ana Dos' })).changesMayBeMissing, false);
+  await assert.rejects(draft.submit(VALUES));
+  draft.discard();
+  assert.deepEqual(draft.getState().values, EMPTY_ORDER);
+  await draft.submit(VALUES);
+  assert.notEqual(sent[3], sent[2]);
+});
+
+test('sends one attempt at a time and cannot be discarded while sending', async () => {
+  let answer;
+  const draft = createOrderDraft({ storage: memoryStorage(), send: () => new Promise((resolve) => (answer = resolve)) });
+  draft.save(VALUES);
+  const first = draft.submit(VALUES);
+  assert.equal(await draft.submit(VALUES), null);
+  draft.discard();
+  assert.deepEqual(draft.getState().values, VALUES);
+  answer(saved(1).data);
+  await first;
+  assert.equal(draft.getState().pending, false);
+  assert.equal(draft.getState().saved.number, 1);
 });
 
 h.it('sends arguments create_manual_order accepts and replays a repeated key', async () => {
