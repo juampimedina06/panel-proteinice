@@ -1,4 +1,4 @@
-import { ClipboardList, History, IceCreamCone, PlusCircle, type LucideIcon } from 'lucide-react';
+import { ClipboardList, History, IceCreamCone, Package, PlusCircle, type LucideIcon } from 'lucide-react';
 
 export interface NavItem {
   to: string;
@@ -22,4 +22,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { to: '/pedidos/nuevo', label: 'Nuevo', icon: PlusCircle, primary: true },
   { to: '/historial', label: 'Historial', icon: History, primary: true },
   { to: '/productos', label: 'Productos', icon: IceCreamCone },
+  { to: '/stock', label: 'Stock', icon: Package },
 ];

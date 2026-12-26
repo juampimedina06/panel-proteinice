@@ -33,6 +33,7 @@ src/
     orders/       Models, queries, filters, dates, transitions, WhatsApp
     catalog/      Catalog, cart keys, total estimate
     products/     Catalog editing and price rules
+    stock/        Stock reads, adjustments and the double-send guard
     manualOrder/  Form schema, idempotent submit
     notifications/ New-order detection, sound
     errors/       Database error codes to Spanish messages
@@ -48,6 +49,9 @@ New sections are added in `src/presentation/layout/navigation.ts` and `src/prese
 - **Productos**: flavors, size prices and combos. Owners edit, sellers read. A price change shows old and new and asks to
   confirm. A save only applies if the value is still the one that was loaded. The storefront caches the catalog for about
   half a minute.
+- **Stock**: free pots per flavor and size, batches, corrections with a reason, tracking on or off and the movement
+  history. Changes are deltas: one travels at a time per pot, and if an answer is lost the pot stays locked until the
+  value is read again.
 
 On phones the bottom bar holds Pedidos, Nuevo and Historial; the other screens are under **Más**.
 
