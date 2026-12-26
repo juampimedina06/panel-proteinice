@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
-import { Printer } from 'lucide-react';
+import { Bike, Printer, Store } from 'lucide-react';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { elapsed, formatDateTime } from '../../core/orders/dates.ts';
 import { AlertBanner } from '../layout/AlertBanner.tsx';
 import { useLiveOrders } from '../live/LiveOrdersProvider.tsx';
+import { TRANSITIONS } from '../../core/orders/status.ts';
+import { NextStatusButton } from '../orders/NextStatusButton.tsx';
 import { MODE_LABEL } from '../orders/statusConfig.ts';
+import { useOrderMutation } from '../orders/useOrderMutation.ts';
 import { StatusBadge } from '../orders/StatusBadge.tsx';
 import { Button } from '../shared/Button.tsx';
 import { Dialog } from '../shared/Dialog.tsx';
@@ -15,7 +18,8 @@ import { ClubSection } from './ClubSection.tsx';
 import { CustomerSection } from './CustomerSection.tsx';
 import { NoteSection } from './NoteSection.tsx';
 import { PaymentSection } from './PaymentSection.tsx';
-import { StatusSection } from './StatusSection.tsx';
+import { MutationError } from './MutationError.tsx';
+import { CancelOrder, StatusProgress } from './StatusSection.tsx';
 import { Ticket } from './Ticket.tsx';
 import { Timeline } from './Timeline.tsx';
 import { useOrder } from './useOrder.ts';
@@ -27,6 +31,8 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
   const { pending, acknowledge } = useLiveOrders();
   const now = useNow();
   const order = query.data;
+  // One mutation for every status change, so they cannot overlap.
+  const mutation = useOrderMutation(orderId);
 
   // Opening an order counts as attending it.
   useEffect(() => {
@@ -37,21 +43,30 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
     void navigate({ pathname: location.pathname.slice(0, location.pathname.lastIndexOf('/')), search: location.search });
 
   return (
-    <Dialog variant="drawer" title={order ? `Pedido #${order.number}` : 'Pedido'} onClose={close}>
+    <Dialog variant="drawer" title={order ? `Pedido #${order.number}` : 'Pedido'} onClose={close}
+      footer={order && (TRANSITIONS[order.status].next || mutation.error) ? (
+        <div className="flex flex-col gap-2">
+          <NextStatusButton order={order} mutation={mutation} className="btn-lg" />
+          <MutationError error={mutation.error} />
+        </div>
+      ) : undefined}>
       <AlertBanner />
-      {query.isError && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}
+      {query.isError && <div className="mb-3"><ErrorState error={query.error} onRetry={() => void query.refetch()} /></div>}
       {query.isPending && !query.isError && <Loading />}
       {order === null && <Empty>No encontramos ese pedido.</Empty>}
       {order && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={order.status} />
-            <span className="font-bold">{MODE_LABEL[order.delivery_mode]}</span>
+            <span data-tone="info" className="chip">
+              {order.delivery_mode === 'd' ? <Bike aria-hidden className="size-4" /> : <Store aria-hidden className="size-4" />}
+              {MODE_LABEL[order.delivery_mode]}
+            </span>
             <span className="text-sm text-muted">
               {formatDateTime(order.created_at)} · {elapsed(order.created_at, now)} · {order.source === 'web' ? 'Web' : 'Manual'}
             </span>
           </div>
-          <StatusSection order={order} />
+          <StatusProgress order={order} mutation={mutation} />
           <CustomerSection order={order} />
           <ClubSection orderId={order.id} />
           <AmountsSection order={order} />
@@ -62,6 +77,7 @@ function OrderDetailDrawer({ orderId }: { orderId: string }) {
             <Printer aria-hidden className="size-5" />
             Imprimir ticket
           </Button>
+          <CancelOrder order={order} mutation={mutation} />
           <Ticket order={order} />
         </div>
       )}

@@ -15,9 +15,9 @@ export function ClubSection({ orderId }: { orderId: string }) {
   }
   if (!deliveries.data?.length) return null;
   return (
-    <section aria-label="Entregas del Club" className="flex flex-col gap-2">
-      <h3 className="font-bold">Entregas del Club</h3>
-      <ul className="flex flex-col gap-2">
+    <section aria-label="Entregas del Club" className="flex flex-col gap-3">
+      <h3 className="text-lg font-bold">Entregas del Club</h3>
+      <ul className="flex flex-col gap-3">
         {deliveries.data.map((delivery) => {
           const sizeId = delivery.club_subscriptions.size_id;
           return (
