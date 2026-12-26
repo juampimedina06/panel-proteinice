@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { X } from 'lucide-react';
+import { CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
 import { newId } from '../../core/id.ts';
 
 export interface Toast {
@@ -9,7 +9,11 @@ export interface Toast {
   link?: { to: string; label: string };
 }
 
-const TONES = { info: 'border-ice', success: 'border-ok', error: 'border-danger' } as const;
+const TONES = {
+  info: { tone: 'info', icon: Info },
+  success: { tone: 'ok', icon: CircleCheck },
+  error: { tone: 'danger', icon: TriangleAlert },
+} as const;
 
 const ToastContext = createContext<(toast: Toast) => void>(() => {});
 
@@ -29,19 +33,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const viewport = useMemo(
     () => (
       <div aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-20 z-50 flex flex-col items-center gap-2 lg:bottom-4 lg:left-auto lg:items-end">
-        {toasts.map((toast) => (
-          <div key={toast.id} className={`pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-xl border bg-raised px-4 py-3 shadow-xl ${TONES[toast.tone ?? 'info']}`}>
-            <p className="min-w-0 flex-1">{toast.message}</p>
-            {toast.link && (
-              <Link to={toast.link.to} onClick={() => dismiss(toast.id)} className="font-semibold text-ice underline">
-                {toast.link.label}
-              </Link>
-            )}
-            <button type="button" aria-label="Cerrar aviso" onClick={() => dismiss(toast.id)}>
-              <X aria-hidden className="size-4" />
-            </button>
-          </div>
-        ))}
+        {toasts.map((toast) => {
+          const { tone, icon: Icon } = TONES[toast.tone ?? 'info'];
+          return (
+            <div key={toast.id} data-tone={tone} className="notice enter pointer-events-auto w-full max-w-sm items-center shadow-overlay">
+              <Icon aria-hidden className="size-6 shrink-0 text-(--tone)" />
+              <p className="min-w-0 flex-1 font-semibold">{toast.message}</p>
+              {toast.link && (
+                <Link to={toast.link.to} onClick={() => dismiss(toast.id)} className="inline-flex min-h-11 items-center font-bold text-ice underline">
+                  {toast.link.label}
+                </Link>
+              )}
+              <button type="button" aria-label="Cerrar aviso" onClick={() => dismiss(toast.id)} className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-raised">
+                <X aria-hidden className="size-5" />
+              </button>
+            </div>
+          );
+        })}
       </div>
     ),
     [toasts, dismiss],

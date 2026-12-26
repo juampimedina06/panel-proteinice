@@ -33,7 +33,7 @@ export function RequireStaff() {
           ) : (
             <ErrorState error={staff.error} onRetry={() => void staff.refetch()} />
           )}
-          <Button onClick={() => logout.mutate()} pending={logout.isPending}>Cerrar sesión</Button>
+          <Button onClick={() => logout.mutate()} pending={logout.isPending} pendingText="Saliendo…">Cerrar sesión</Button>
         </main>
       );
   }

@@ -13,7 +13,7 @@ export function Field({ label, error, hint, children }: Props) {
   const message = error ?? hint;
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-muted">{label}</label>
+      <label htmlFor={id} className="text-sm font-semibold text-muted">{label}</label>
       {children({ id, 'aria-invalid': Boolean(error), 'aria-describedby': message ? messageId : undefined })}
       {message && (
         <p id={messageId} role={error ? 'alert' : undefined} className={`text-sm ${error ? 'text-danger' : 'text-muted'}`}>

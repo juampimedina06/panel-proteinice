@@ -31,9 +31,16 @@ export function LoginPage() {
   const { errors } = form.formState;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-6 p-6">
-      <img src="/images/logo.png" alt="PROTENICE" className="mx-auto w-52 max-w-full" />
+      <div className="flex flex-col items-center gap-3">
+        <img src="/images/logo.png" alt="PROTENICE" className="w-52 max-w-full" />
+        <div className="flex items-end justify-center">
+          {['choco', 'cookies', 'menta'].map((id) => (
+            <img key={id} src={`/images/art/buddy-${id}.webp`} alt="" width={88} height={88} decoding="async" className="size-22 object-contain" />
+          ))}
+        </div>
+      </div>
       <form noValidate onSubmit={form.handleSubmit((values) => login.mutate(values))} className="panel flex flex-col gap-4">
-        <h1 className="text-xl font-bold">Ingresar al panel de pedidos</h1>
+        <h1 className="font-display text-2xl font-bold">Ingresar al panel de pedidos</h1>
         <Field label="Email" error={errors.email?.message}>
           {(aria) => <input {...aria} {...form.register('email')} type="email" autoComplete="username" className="input" />}
         </Field>
@@ -41,7 +48,7 @@ export function LoginPage() {
           {(aria) => <input {...aria} {...form.register('password')} type="password" autoComplete="current-password" className="input" />}
         </Field>
         {login.isError && <p role="alert" className="text-danger">{toAppError(login.error).message}</p>}
-        <Button type="submit" variant="primary" pending={login.isPending}>Ingresar</Button>
+        <Button type="submit" variant="primary" className="btn-lg" pending={login.isPending} pendingText="Ingresando…">Ingresar</Button>
       </form>
     </main>
   );
