@@ -39,6 +39,7 @@ export const ERROR_MESSAGES = {
 export type ErrorCode = keyof typeof ERROR_MESSAGES;
 
 export const NETWORK_MESSAGE = 'No hay conexión con el servidor. Revisá internet y probá de nuevo.';
+export const CONFLICT_MESSAGE = 'Cambió desde otro dispositivo. Revisá el valor actual antes de guardar.';
 export const UNKNOWN_MESSAGE = 'Algo salió mal. Probá de nuevo.';
 
 export function isErrorCode(value: string): value is ErrorCode {

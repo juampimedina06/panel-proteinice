@@ -7,6 +7,7 @@ import { ManualOrderPage } from '../manualOrder/ManualOrderPage.tsx';
 import { OrderDetailRoute } from '../orderDetail/OrderDetailRoute.tsx';
 import { HistoryPage } from '../orders/HistoryPage.tsx';
 import { OrdersPage } from '../orders/OrdersPage.tsx';
+import ProductsPage from '../products/ProductsPage.tsx';
 import { ToastProvider } from '../shared/Toasts.tsx';
 
 /** Toasts can hold links, so their provider must live inside the router. */
@@ -28,6 +29,7 @@ const routes: RouteObject[] = [
         children: [
           { path: '/pedidos', element: <OrdersPage />, children: [{ path: ':orderId', element: <OrderDetailRoute /> }] },
           { path: '/pedidos/nuevo', element: <ManualOrderPage /> },
+          { path: '/productos', element: <ProductsPage /> },
           { path: '/historial', element: <HistoryPage />, children: [{ path: ':orderId', element: <OrderDetailRoute /> }] },
         ],
       },

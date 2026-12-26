@@ -116,7 +116,8 @@ The code is the exact `error.message`. Item errors carry the cart key (or `flavo
 | Staff functions | - | rejected | execute | execute | - |
 | `set_staff_member` | - | rejected | rejected | execute | - |
 
-A read that RLS filters returns no rows; a filtered update affects no rows.
+A read that RLS filters returns no rows; a filtered update affects no rows. The panel edits catalog and customer rows
+with the loaded values as filters (compare and swap), and treats zero affected rows as a conflict or a permission error.
 No API role inserts or deletes rows directly. New migrations must revoke default grants and
 enable RLS on whatever they create.
 

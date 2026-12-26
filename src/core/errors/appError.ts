@@ -1,7 +1,7 @@
 import { ERROR_MESSAGES, NETWORK_MESSAGE, UNKNOWN_MESSAGE, isErrorCode, type ErrorCode } from './errorMessages.ts';
 
 export class AppError extends Error {
-  readonly code: ErrorCode | 'network' | 'unknown';
+  readonly code: ErrorCode | 'network' | 'conflict' | 'unknown';
   /** Cart key or `flavor|size` for item errors. */
   readonly detail: string | null;
 

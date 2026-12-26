@@ -32,6 +32,7 @@ src/
     auth/         Sign-in, staff gate
     orders/       Models, queries, filters, dates, transitions, WhatsApp
     catalog/      Catalog, cart keys, total estimate
+    products/     Catalog editing and price rules
     manualOrder/  Form schema, idempotent submit
     notifications/ New-order detection, sound
     errors/       Database error codes to Spanish messages
@@ -41,6 +42,14 @@ tests/
 ```
 
 New sections are added in `src/presentation/layout/navigation.ts` and `src/presentation/app/router.tsx`.
+
+## Screens
+
+- **Productos**: flavors, size prices and combos. Owners edit, sellers read. A price change shows old and new and asks to
+  confirm. A save only applies if the value is still the one that was loaded. The storefront caches the catalog for about
+  half a minute.
+
+On phones the bottom bar holds Pedidos, Nuevo and Historial; the other screens are under **Más**.
 
 ## Add a seller
 
