@@ -2,6 +2,7 @@ import { toAppError } from '../../core/errors/appError.ts';
 import { pesos } from '../../core/money.ts';
 import type { Breakdown } from '../../core/reports/breakdown.ts';
 import { MODE_LABEL } from '../orders/statusConfig.ts';
+import { potImage } from '../shared/productArt.ts';
 import { ErrorState, Loading } from '../shared/States.tsx';
 import { RankList } from './RankList.tsx';
 import type { useBreakdown } from './useReports.ts';
@@ -18,7 +19,7 @@ function lists({ flavors, sizes, combos, delivery, source }: Breakdown) {
       text: `${plural(row.orders, 'pedido', 'pedidos')} · ${pesos(row.total)}`,
     }));
   return [
-    { title: 'Sabores más pedidos', note: 'Potes, sueltos y de combos.', items: pots(flavors) },
+    { title: 'Sabores más pedidos', note: 'Potes, sueltos y de combos.', items: pots(flavors).map((item) => ({ ...item, image: potImage(item.key) })) },
     { title: 'Tamaños más pedidos', note: 'Potes, sueltos y de combos.', items: pots(sizes) },
     {
       title: 'Combos', note: 'Unidades vendidas e importe.',
@@ -39,7 +40,7 @@ export function BreakdownSection({ query }: { query: ReturnType<typeof useBreakd
       return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
     }
     return (
-      <p role="status" className="panel border-amber">
+      <p role="status" data-tone="warn" className="notice flex-col">
         <strong className="block">Lo más vendido y las divisiones por entrega y origen todavía no se pueden ver.</strong>
         <span className="text-muted">{toAppError(query.error).message}</span>
       </p>

@@ -28,9 +28,9 @@ export function DailyChart({ days }: { days: SalesRow[] }) {
   };
 
   return (
-    <section aria-labelledby="daily-title" className="panel mb-4 min-w-0">
-      <h2 id="daily-title" className="text-lg font-bold">Ventas por día</h2>
-      <p aria-live="polite" className="mb-3 text-sm text-muted">{describe(days[index]!)}</p>
+    <section aria-labelledby="daily-title" className="panel mb-5 min-w-0">
+      <h2 id="daily-title" className="font-display text-xl font-bold">Ventas por día</h2>
+      <p aria-live="polite" className="mb-4 font-semibold text-muted">{describe(days[index]!)}</p>
       <div className="flex gap-2">
         <div aria-hidden className="flex h-44 flex-col justify-between text-right text-xs text-muted">
           <span>{pesos(max)}</span>
@@ -41,13 +41,13 @@ export function DailyChart({ days }: { days: SalesRow[] }) {
           <div tabIndex={0} role="group" aria-label="Gráfico de ventas por día. Con las flechas se recorren los días."
             onKeyDown={move} className="relative flex h-44 items-stretch gap-0.5"
             style={{ minWidth: `${days.length * 8}px` }}>
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-full border-y border-line">
-              <div className="h-1/2 border-b border-line/60" />
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-full border-y border-line/70">
+              <div className="h-1/2 border-b border-line/50" />
             </div>
             {days.map((day, i) => (
               <div key={day.day} data-bar={i} onPointerEnter={() => setPicked(i)} onClick={() => setPicked(i)}
                 className={`relative flex min-w-1.5 flex-1 items-end justify-center ${i === index ? 'bg-raised' : ''}`}>
-                <div className={`w-full max-w-6 rounded-t-sm ${i === index ? 'bg-ink' : 'bg-ice'}`}
+                <div className={`w-full max-w-6 rounded-t-[4px] ${i === index ? 'bg-ink' : 'bg-ice'}`}
                   style={{ height: `${barPercent(day.total, max)}%` }} />
               </div>
             ))}
@@ -59,7 +59,7 @@ export function DailyChart({ days }: { days: SalesRow[] }) {
         </div>
       </div>
       <details className="mt-3">
-        <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-ice">Ver como tabla</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ice">Ver como tabla</summary>
         <div className="max-h-80 overflow-auto" tabIndex={0} role="region" aria-label="Tabla de ventas por día">
           <table className="w-full text-right text-sm whitespace-nowrap">
             <thead className="text-muted">

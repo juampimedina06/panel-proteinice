@@ -11,11 +11,11 @@ interface Props {
 
 export function PeriodPicker({ period, range, from, to, onChange }: Props) {
   return (
-    <div className="mb-4 flex flex-col gap-3">
-      <div role="group" aria-label="Período" className="flex flex-wrap gap-2">
+    <div className="mb-5 flex flex-col gap-3">
+      <div role="group" aria-label="Período" className="segmented max-w-3xl">
         {PERIODS.map((key) => (
           <button key={key} type="button" aria-pressed={period === key} onClick={() => onChange('periodo', key)}
-            className={`min-h-11 rounded-lg border px-3 text-sm font-bold ${period === key ? 'border-ice bg-raised text-ice' : 'border-line text-muted hover:text-ink'}`}>
+            className="segment">
             {PERIOD_LABEL[key]}
           </button>
         ))}
@@ -28,7 +28,7 @@ export function PeriodPicker({ period, range, from, to, onChange }: Props) {
             </Field>
           ))}
           {!range && (
-            <p role="status" className="col-span-2 text-sm text-amber">
+            <p role="status" data-tone="warn" className="notice col-span-2 text-sm font-bold text-amber">
               Elegí las dos fechas, en orden y con un máximo de {MAX_DAYS} días.
             </p>
           )}

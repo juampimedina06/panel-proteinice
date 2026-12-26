@@ -1,6 +1,7 @@
 import { today } from '../../core/orders/dates.ts';
 import { dayCount, parsePeriod, periodRange, previousRange, type Range } from '../../core/reports/period.ts';
 import { fillDays, totals } from '../../core/reports/sales.ts';
+import { PageHeader } from '../shared/PageHeader.tsx';
 import { QueryGate } from '../shared/QueryGate.tsx';
 import { Empty } from '../shared/States.tsx';
 import { useNow } from '../shared/useNow.ts';
@@ -28,7 +29,7 @@ export default function SummaryPage() {
 
   return (
     <>
-      <h1 className="mb-3 text-2xl font-bold">Resumen</h1>
+      <PageHeader title="Resumen" help="Cuánto se vendió y qué se pidió más." />
       <PeriodPicker period={period} range={range} from={from} to={to} onChange={change} />
       {range && (
         <>
@@ -42,7 +43,7 @@ export default function SummaryPage() {
               </>
             )}
           </QueryGate>
-          <details className="panel mb-4">
+          <details className="panel mb-5 py-2">
             <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Cómo se calculan estos números</summary>
             <ul className="list-disc pl-5 text-sm text-muted">
               <li>Cada pedido cuenta el día en que se hizo (hora de Córdoba). Los cancelados no cuentan.</li>
