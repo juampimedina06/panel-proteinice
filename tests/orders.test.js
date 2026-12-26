@@ -17,11 +17,20 @@ h.it('seeds the storefront catalog', async () => {
   assert.deepEqual(await h.rows('select id, available from public.flavors order by sort_order'), [
     { id: 'choco', available: true },
     { id: 'cookies', available: true },
+    { id: 'dubai', available: true },
+    { id: 'menta', available: true },
     { id: 'frutilla', available: false },
   ]);
   assert.equal(await h.value('select orders_open from public.store_settings'), true);
-  assert.equal(await h.value('select count(*)::int from public.stock where not tracked'), 6);
+  assert.equal(await h.value('select count(*)::int from public.stock where not tracked'), 10);
   assert.equal(await h.value('select count(*)::int from public.vote_candidates'), 4);
+  assert.equal(await h.value("select active from public.vote_candidates where id = 'menta'"), false);
+});
+
+h.it('sells the added flavors at the standard size prices', async () => {
+  const items = { 'h|dubai|m': 1, 'h|menta|q': 1 };
+  assert.equal((await h.webOrder({ items, mode: 'r' })).total, 15120 + 9360);
+  assert.equal((await h.webOrder({ items, mode: 'd' })).total, 19440 + 12960);
 });
 
 h.it('computes the acceptance totals: 33840 pickup, 45360 delivery', async () => {

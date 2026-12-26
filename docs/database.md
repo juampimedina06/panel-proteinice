@@ -9,7 +9,7 @@ Money is integer ARS. All identifiers below are in schema `public`.
 |---|---|
 | `staff` | `user_id`, `full_name`, `role` (`owner`, `seller`), `active` |
 | `store_settings` | one row: `orders_open`, `closed_message`, `opening_hours`, `updated_at` |
-| `flavors` | `id` (`choco`, `cookies`, `frutilla`), `name`, `short_name`, `description`, `available`, `sort_order` |
+| `flavors` | `id` (`choco`, `cookies`, `dubai`, `menta`, `frutilla`), `name`, `short_name`, `description`, `available`, `sort_order` |
 | `sizes` | `id` (`q`, `m`), `label`, `protein_grams`, `price_pickup`, `price_delivery`, `sort_order` |
 | `combos` | `id` (`deg`, `sem`, `club`), `name`, `description`, `price`, `size_id`, `pot_count`, `allow_mix`, `deliveries`, `available`, `sort_order` |
 | `stock` | `flavor_id` + `size_id`, `pots`, `tracked` |

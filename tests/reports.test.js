@@ -48,14 +48,15 @@ h.it('keeps one current vote per voter and totals them for staff', async () => {
   const vote = (voter, candidate) =>
     h.as('service_role', () => h.rows('select public.cast_vote($1, $2)', [voter, candidate]));
   await vote('voter-hash-aaaaaaaa', 'ddl');
-  await vote('voter-hash-aaaaaaaa', 'menta');
-  await vote('voter-hash-bbbbbbbb', 'menta');
+  await vote('voter-hash-aaaaaaaa', 'avellanas');
+  await vote('voter-hash-bbbbbbbb', 'avellanas');
   await h.fails('invalid_candidate', () => vote('voter-hash-aaaaaaaa', 'vainilla'));
-  await h.fails('invalid_voter_hash', () => vote('short', 'menta'));
+  await h.fails('invalid_candidate', () => vote('voter-hash-aaaaaaaa', 'menta'));
+  await h.fails('invalid_voter_hash', () => vote('short', 'avellanas'));
   await h.db.query("update public.vote_candidates set active = false where id = 'pistacho'");
   await h.fails('invalid_candidate', () => vote('voter-hash-cccccccc', 'pistacho'));
   const totals = await h.as('seller', () => h.rows('select candidate_id, votes::int from public.vote_totals()'));
   assert.deepEqual(totals.map((t) => [t.candidate_id, t.votes]), [
-    ['pistacho', 0], ['avellanas', 0], ['ddl', 0], ['menta', 2],
+    ['pistacho', 0], ['avellanas', 2], ['ddl', 0], ['menta', 0],
   ]);
 });
