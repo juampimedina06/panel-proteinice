@@ -55,7 +55,7 @@ h.it('stores snapshots, pots and the creation event', async () => {
   await h.db.query("update public.flavors set name = 'Renamed'");
   const items = await h.rows('select name, detail, quantity, unit_price, line_total from public.order_items order by cart_key');
   assert.deepEqual(items, [
-    { name: 'Chocolate', detail: '1/4 kg', quantity: 2, unit_price: 9360, line_total: 18720 },
+    { name: 'Capuchino', detail: '1/4 kg', quantity: 2, unit_price: 9360, line_total: 18720 },
     { name: 'Cookies & Cream', detail: '1/2 kg', quantity: 1, unit_price: 15120, line_total: 15120 },
   ]);
   assert.deepEqual(await h.rows('select type, actor from public.order_events'), [{ type: 'created', actor: null }]);
@@ -73,7 +73,7 @@ h.it('prices combos, splits their pots and leaves combo delivery to be agreed', 
   ]);
   const details = await h.rows("select detail from public.order_items where kind = 'c' order by cart_key");
   assert.deepEqual(details.map((d) => d.detail), [
-    '1 Chocolate y 1 Cookies & Cream, 1/4 kg',
+    '1 Capuchino y 1 Cookies & Cream, 1/4 kg',
     '2 Cookies & Cream, 1/2 kg',
   ]);
   assert.equal((await h.webOrder({ mode: 'r', items: { 'c|sem|2': 1 } })).shipping_cost, 0);

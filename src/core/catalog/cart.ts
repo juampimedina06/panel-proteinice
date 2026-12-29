@@ -27,7 +27,7 @@ export function isSplitAvailable(catalog: Catalog, combo: Combo, chocolatePots: 
 
 export function splitLabel(combo: Combo, chocolatePots: number): string {
   const cookies = combo.pot_count - chocolatePots;
-  return [chocolatePots > 0 && `${chocolatePots} Chocolate`, cookies > 0 && `${cookies} Cookies & Cream`]
+  return [chocolatePots > 0 && `${chocolatePots} Capuchino`, cookies > 0 && `${cookies} Cookies & Cream`]
     .filter(Boolean)
     .join(' y ');
 }

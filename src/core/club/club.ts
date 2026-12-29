@@ -58,7 +58,7 @@ export function splitPending<T extends Pick<ClubDelivery, 'status' | 'scheduled_
 
 export function potsLabel(delivery: Pick<ClubDelivery, 'chocolate_pots' | 'cookies_pots'>): string {
   return [
-    delivery.chocolate_pots > 0 && `${delivery.chocolate_pots} Chocolate`,
+    delivery.chocolate_pots > 0 && `${delivery.chocolate_pots} Capuchino`,
     delivery.cookies_pots > 0 && `${delivery.cookies_pots} Cookies & Cream`,
   ].filter(Boolean).join(' y ');
 }
