@@ -30,7 +30,7 @@ The owners can work out what it costs to make one 1/4 kg and one 1/2 kg pot, and
 
 - [x] **C1** Migration, permissions, functions, database tests, `docs/database.md`. Route: delegated.
 - [x] **C2** Core module, screen, navigation, tests, `docs/guia-de-uso.md`. Route: delegated (2+ non-trivial files).
-- [ ] **C3** Apply the migration to the hosted project. Pending user approval.
+- [x] **C3** Apply the migration to the hosted project. Approved by the user.
 
 ## Acceptance
 
@@ -47,4 +47,5 @@ The owners can work out what it costs to make one 1/4 kg and one 1/2 kg pot, and
 - Known limits: retrying an add after a lost answer can duplicate a row; simultaneous edits are last-write-wins.
 - Native review (medium, granted) of `313ad06`: approved and acknowledged. Reviewed boundary: `313ad06`.
 - Its one warning (editing during a save could add a row twice) fixed in `6a1d953`; 163/163, typecheck and build pass. No automated test covers it. Review not due: under budget.
-- Next: C3, pending user approval.
+- C3 done: `20261231120000_costs.sql` applied with user approval, the only pending migration. A signed-in save still needs a check by the user.
+- Next: push and publish, pending user decision.
