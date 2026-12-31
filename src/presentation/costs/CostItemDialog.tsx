@@ -32,6 +32,8 @@ export function CostItemDialog({ item, flavors, sizes, onClose }: Props) {
   const [errors, setErrors] = useState<Partial<Record<keyof CostItemForm, string>>>({});
   const save = useCostItemSave();
   const set = <K extends keyof CostItemForm>(key: K, value: CostItemForm[K]) => {
+    // Resetting a save in flight would enable the button again and could add the same row twice.
+    if (save.isPending) return;
     setForm((current) => ({ ...current, [key]: value }));
     save.reset();
   };
@@ -39,6 +41,7 @@ export function CostItemDialog({ item, flavors, sizes, onClose }: Props) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (save.isPending) return;
     const checked = checkCostItem(form, item?.id ?? null);
     setErrors(checked.errors ?? {});
     if (checked.input) save.mutate(checked.input, { onSuccess: onClose });

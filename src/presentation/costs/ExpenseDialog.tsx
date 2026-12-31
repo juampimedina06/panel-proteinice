@@ -22,12 +22,15 @@ export function ExpenseDialog({ expense, defaultDate, onClose }: Props) {
   const [errors, setErrors] = useState<Partial<Record<keyof ExpenseForm, string>>>({});
   const save = useExpenseSave();
   const set = (key: keyof ExpenseForm, value: string) => {
+    // Resetting a save in flight would enable the button again and could add the same row twice.
+    if (save.isPending) return;
     setForm((current) => ({ ...current, [key]: value }));
     save.reset();
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (save.isPending) return;
     const checked = checkExpense(form, expense?.id ?? null);
     setErrors(checked.errors ?? {});
     if (checked.input) save.mutate(checked.input, { onSuccess: onClose });
