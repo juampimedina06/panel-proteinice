@@ -45,4 +45,6 @@ The owners can work out what it costs to make one 1/4 kg and one 1/2 kg pot, and
 - C1 done in `4340e08`, C2 in `6958fb5` (delegated). `npm test` 163/163, typecheck and build pass, re-run by the parent.
 - Rendered against a fake backend at 390 and 1360 px. Editing and deleting were not clicked through in a browser.
 - Known limits: retrying an add after a lost answer can duplicate a row; simultaneous edits are last-write-wins.
-- Next: native review decision, then C3.
+- Native review (medium, granted) of `313ad06`: approved and acknowledged. Reviewed boundary: `313ad06`.
+- Its one warning (editing during a save could add a row twice) fixed in `6a1d953`; 163/163, typecheck and build pass. No automated test covers it. Review not due: under budget.
+- Next: C3, pending user approval.
