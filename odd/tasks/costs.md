@@ -28,8 +28,8 @@ The owners can work out what it costs to make one 1/4 kg and one 1/2 kg pot, and
 
 ## Checklist
 
-- [ ] **C1** Migration, permissions, functions, database tests, `docs/database.md`. Route: delegated.
-- [ ] **C2** Core module, screen, navigation, tests, `docs/guia-de-uso.md`. Route: delegated (2+ non-trivial files).
+- [x] **C1** Migration, permissions, functions, database tests, `docs/database.md`. Route: delegated.
+- [x] **C2** Core module, screen, navigation, tests, `docs/guia-de-uso.md`. Route: delegated (2+ non-trivial files).
 - [ ] **C3** Apply the migration to the hosted project. Pending user approval.
 
 ## Acceptance
@@ -41,3 +41,8 @@ The owners can work out what it costs to make one 1/4 kg and one 1/2 kg pot, and
 - `npm test`, `npm run typecheck` and `npm run build` pass.
 
 ## Progress
+
+- C1 done in `4340e08`, C2 in `6958fb5` (delegated). `npm test` 163/163, typecheck and build pass, re-run by the parent.
+- Rendered against a fake backend at 390 and 1360 px. Editing and deleting were not clicked through in a browser.
+- Known limits: retrying an add after a lost answer can duplicate a row; simultaneous edits are last-write-wins.
+- Next: native review decision, then C3.
