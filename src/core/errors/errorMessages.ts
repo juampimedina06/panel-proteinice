@@ -35,6 +35,10 @@ export const ERROR_MESSAGES = {
   invalid_candidate: 'Ese candidato no está disponible.',
   last_owner: 'Tiene que quedar al menos un dueño activo.',
   already_staff: 'Esa cuenta ya está en la lista. Para volver a habilitarla, activala desde ahí.',
+  invalid_cost_item: 'Revisá el gasto: el precio, cuánto trae y cuánto usás en cada pote.',
+  cost_item_not_found: 'Ese gasto ya no existe: puede que lo hayan borrado desde otro dispositivo.',
+  invalid_expense: 'Revisá el gasto: la fecha, la descripción y el monto.',
+  expense_not_found: 'Ese gasto ya no existe: puede que lo hayan borrado desde otro dispositivo.',
 } as const;
 
 export type ErrorCode = keyof typeof ERROR_MESSAGES;

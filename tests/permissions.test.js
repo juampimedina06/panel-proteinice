@@ -9,14 +9,15 @@ const STAFF_TABLES = [
   'staff', 'stock', 'customers', 'orders', 'order_items', 'order_item_pots', 'order_events',
   'stock_movements', 'club_subscriptions', 'club_deliveries',
 ];
-const ALL_TABLES = [...PUBLIC_TABLES, ...STAFF_TABLES, 'votes'];
+const OWNER_TABLES = ['cost_items', 'expenses'];
+const ALL_TABLES = [...PUBLIC_TABLES, ...STAFF_TABLES, ...OWNER_TABLES, 'votes'];
 
 const SERVICE_FUNCTIONS = ['cast_vote', 'create_web_order'];
 const STAFF_FUNCTIONS = [
-  'add_staff_by_email', 'adjust_stock', 'create_manual_order', 'is_owner', 'is_staff', 'production_pending',
-  'sales_breakdown', 'sales_summary', 'set_order_discount', 'set_order_payment', 'set_order_shipping',
-  'set_order_status', 'set_staff_member', 'update_club_delivery', 'update_order_internal_note',
-  'vote_totals',
+  'add_staff_by_email', 'adjust_stock', 'create_manual_order', 'delete_cost_item', 'delete_expense', 'is_owner',
+  'is_staff', 'production_pending', 'sales_breakdown', 'sales_summary', 'save_cost_item', 'save_expense',
+  'set_order_discount', 'set_order_payment', 'set_order_shipping', 'set_order_status', 'set_staff_member',
+  'update_club_delivery', 'update_order_internal_note', 'vote_totals',
 ];
 
 /** Data in every operational table, so that "sees nothing" is meaningful. */
@@ -57,7 +58,7 @@ h.it('anon reads only the catalog and settings, and writes nothing', async () =>
     const rows = await h.as('anon', () => h.rows(`select * from public.${table}`));
     assert.ok(rows.length > 0, table);
   }
-  for (const table of [...STAFF_TABLES, 'votes']) {
+  for (const table of [...STAFF_TABLES, ...OWNER_TABLES, 'votes']) {
     await h.fails(/permission denied/, () => h.as('anon', () => h.rows(`select * from public.${table}`)));
   }
   await assertNoDirectWrites('anon', ALL_TABLES);
@@ -87,7 +88,7 @@ h.it('active staff read operational tables; strangers and inactive staff see not
 
 h.it('no staff member writes orders, items, events, ledger or other function-only tables', async () => {
   await populate();
-  const tables = [...STAFF_TABLES.filter((t) => t !== 'customers'), 'votes'];
+  const tables = [...STAFF_TABLES.filter((t) => t !== 'customers'), ...OWNER_TABLES, 'votes'];
   for (const who of ['seller', 'owner']) await assertNoDirectWrites(who, tables);
 });
 
@@ -151,6 +152,10 @@ h.it('staff functions reject inactive staff and strangers', async () => {
     ['sales_breakdown', ['2026-01-01', '2026-01-02']],
     ['add_staff_by_email', ['a@example.com', 'Intruder']],
     ['vote_totals', []],
+    ['save_cost_item', [null, 'Leche', null, 1, 1, 'g', 1, 1]],
+    ['delete_cost_item', [delivery]],
+    ['save_expense', [null, '2026-01-01', 'Intruder', 1]],
+    ['delete_expense', [delivery]],
   ];
   for (const who of ['inactive', 'stranger']) {
     for (const [fn, args] of calls) await h.fails('not_authorized', () => h.call(fn, args, who));

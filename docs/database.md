@@ -23,6 +23,8 @@ Money is integer ARS. All identifiers below are in schema `public`.
 | `club_deliveries` | `id`, `subscription_id`, `sequence`, `scheduled_date`, `chocolate_pots`, `cookies_pots`, `status` (`pending`, `delivered`, `cancelled`), `delivered_at`, `note` |
 | `vote_candidates` | `id`, `name`, `active`, `sort_order` |
 | `votes` | `voter_hash`, `candidate_id` |
+| `cost_items` | `id`, `name`, `flavor_id` (null: every flavor), `purchase_price`, `purchase_quantity`, `unit` (`g`, `ml`, `u`), `quantity_q`, `quantity_m` (used in a 1/4 and a 1/2 pot) |
+| `expenses` | `id`, `spent_on`, `description`, `amount`, `created_by` |
 
 `orders` is in the `supabase_realtime` publication; items are committed in the same transaction.
 
@@ -72,7 +74,14 @@ is_owner() -> boolean
 ```
 set_staff_member(p_user_id uuid, p_role text, p_active boolean, p_full_name text = null) -> staff
 add_staff_by_email(p_email text, p_full_name text, p_role text = 'seller') -> staff
+save_cost_item(p_id uuid, p_name text, p_flavor_id text, p_purchase_price int, p_purchase_quantity numeric,
+  p_unit text, p_quantity_q numeric, p_quantity_m numeric) -> cost_items
+delete_cost_item(p_id uuid) -> void
+save_expense(p_id uuid, p_spent_on date, p_description text, p_amount int) -> expenses
+delete_expense(p_id uuid) -> void
 ```
+
+The `save_*` functions insert when `p_id` is null and otherwise replace every value of that row.
 
 Both need the auth user to exist already. `set_staff_member` takes its id and requires `p_full_name` when adding;
 `add_staff_by_email` matches the email ignoring case and surrounding spaces, checks the caller before looking it up
@@ -89,6 +98,9 @@ The code is the exact `error.message`. Item errors carry the cart key (or `flavo
 | `invalid_ip_hash`, `invalid_voter_hash` | Not 16 to 128 characters |
 | `store_closed`, `rate_limited` | Web orders only |
 | `invalid_name` | Not 2 to 80 characters |
+| `invalid_cost_item` | Unknown flavor or unit; price outside 0 to 100000000; purchase quantity not above 0 or over 1000000; used quantity outside 0 to 1000000, or both 0 |
+| `invalid_expense` | Date missing or outside 2000 to 2100; description not 2 to 120 characters; amount outside 1 to 1000000000 |
+| `cost_item_not_found`, `expense_not_found` | Unknown id |
 | `invalid_phone` | Fewer than 8 digits, over 30 characters, or normalized length outside 8 to 15 |
 | `invalid_delivery_mode` | Not `r` or `d` |
 | `invalid_address` | Delivery without an address of 5 to 200 characters |
@@ -122,6 +134,8 @@ The code is the exact `error.message`. Item errors carry the cart key (or `flavo
 | `create_web_order`, `cast_vote` | - | - | - | - | execute |
 | Staff functions | - | rejected | execute | execute | - |
 | `set_staff_member`, `add_staff_by_email` | - | rejected | rejected | execute | - |
+| `cost_items`, `expenses` | - | - | - | read | - |
+| `save_cost_item`, `delete_cost_item`, `save_expense`, `delete_expense` | - | rejected | rejected | execute | - |
 
 A read that RLS filters returns no rows; a filtered update affects no rows. The panel edits catalog and customer rows
 with the loaded values as filters (compare and swap), and treats zero affected rows as a conflict or a permission error.
@@ -129,6 +143,10 @@ No API role inserts or deletes rows directly. New migrations must revoke default
 enable RLS on whatever they create.
 
 ## Rules
+
+- **Costs**: owner only. A line costs `purchase_price / purchase_quantity * used quantity`; the panel computes
+  it and rounds only the total. A used quantity of 0 means that size does not use the line. Monthly expenses
+  are a separate record and are not spread into the pot cost.
 
 - **Status**: `new -> preparing -> ready -> delivered`; one step back between `new`, `preparing`,
   `ready`; `cancelled` from any non-final status. Repeating the current status does nothing.
