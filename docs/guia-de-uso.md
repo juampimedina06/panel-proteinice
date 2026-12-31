@@ -101,6 +101,29 @@ web tarda alrededor de medio minuto en reflejar el cambio. El texto de horarios 
 **Resumen** muestra pedidos, ventas, lo cobrado y lo que falta cobrar, por día o por período. Los pedidos cancelados no
 cuentan, y los envíos todavía «A coordinar» no están incluidos.
 
+## Costos
+
+Solo lo ven los dueños. En el teléfono está en **Más**.
+
+### Calculadora
+
+Sirve para saber cuánto cuesta hacer un pote de cada sabor y cuánto queda vendiéndolo.
+
+1. Tocar **Agregar** por cada ingrediente o insumo (leche, proteína, pote, etiqueta…).
+2. Completar cuánto se pagó, cuánto trae esa compra y cuánto se usa en un pote de 1/4 y en uno de 1/2. Se pueden
+   escribir decimales con coma (0,5). Si un tamaño no lo usa, dejar el casillero vacío.
+3. En **¿Para qué sabor?** dejar **Todos los sabores** si va en todos, o elegir uno.
+4. Elegir el sabor arriba: aparece cuánto **cuesta hacerlo**, el precio de **retiro** y cuánto **queda**.
+
+Cuando cambia un precio, tocar el lápiz del ingrediente y corregirlo. La cuenta se actualiza sola.
+
+### Gastos del mes
+
+Para anotar lo que se gasta (luz, alquiler, compras). Tocar **Agregar gasto** y completar en qué, cuánto y la fecha.
+Con las flechas se cambia de mes, y arriba se ve el **total** de ese mes.
+
+Estos gastos no se suman al costo de cada pote: son dos cuentas separadas.
+
 ## Sumar una persona al equipo
 
 Un dueño crea primero la cuenta en Supabase (Authentication > Users) y después la agrega por email en

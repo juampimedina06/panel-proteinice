@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Ellipsis } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { Dialog } from '../shared/Dialog.tsx';
-import { activeItem, NAV_GROUPS, NAV_ITEMS, type NavItem } from './navigation.ts';
+import type { Staff } from '../../core/auth/staff.ts';
+import { activeItem, NAV_GROUPS, navItems, type NavItem } from './navigation.ts';
 
 const entry = (selected: boolean) =>
   `relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-2 text-sm font-bold transition lg:min-h-11 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:px-3 ${
@@ -20,17 +21,18 @@ function ItemIcon({ icon: Icon, create }: { icon: NavItem['icon']; create: boole
 }
 
 /** Sidebar on desktop; on phones a bottom bar whose secondary screens open from "Más". */
-export function NavBar({ newOrders }: { newOrders: number }) {
+export function NavBar({ newOrders, role }: { newOrders: number; role: Staff['role'] | undefined }) {
   const current = activeItem(useLocation().pathname);
   const [open, setOpen] = useState(false);
-  const rest = NAV_ITEMS.filter((item) => !item.primary);
+  const items = navItems(role);
+  const rest = items.filter((item) => !item.primary);
 
   return (
     <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 flex gap-1 border-t border-line bg-panel px-1 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] shadow-overlay lg:static lg:flex-col lg:gap-1 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
       {NAV_GROUPS.map((group) => (
         <div key={group} className="contents">
           <p className="hidden px-3 pt-3 pb-1 text-sm font-semibold text-muted lg:block">{group}</p>
-          {NAV_ITEMS.filter((item) => item.group === group).map(({ to, label, icon, badge, primary }) => (
+          {items.filter((item) => item.group === group).map(({ to, label, icon, badge, primary }) => (
             <Link key={to} to={to} aria-current={current === to ? 'page' : undefined}
               className={`${entry(current === to)} ${primary ? '' : 'max-lg:hidden'}`}>
               <ItemIcon icon={icon} create={to === '/pedidos/nuevo'} />

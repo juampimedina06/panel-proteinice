@@ -283,6 +283,18 @@ export function SettingsStoreBones() {
   );
 }
 
+export function CostsBones() {
+  return (
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="flex flex-col gap-3">
+        <Bone className="h-17 w-full" />
+        <div className="grid grid-cols-2 gap-3">{times(2, (index) => <Bone key={index} className="h-64 w-full" />)}</div>
+      </div>
+      <LineBones lines={6} />
+    </div>
+  );
+}
+
 export function CandidateBones() {
   return <CardGridBones count={4} lines={2} className="cards [--card-min:16rem]" />;
 }

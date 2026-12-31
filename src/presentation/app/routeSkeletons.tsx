@@ -27,6 +27,7 @@ export const ROUTE_SKELETONS = {
   '/club': screen('Club', <>{controls}<shapes.DeliveryBones count={3} /></>),
   '/resumen': screen('Resumen', <>{controls}<shapes.SalesBones /></>),
   '/configuracion': screen('Configuración', <shapes.SettingsStoreBones />),
+  '/costos': screen('Costos', <>{controls}<shapes.CostsBones /></>),
 };
 
 /** The skeleton of the screen an address belongs to. */
